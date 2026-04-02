@@ -1,0 +1,162 @@
+CREATE TABLE User (
+userId INT PRIMARY KEY AUTO_INCREMENT,
+userName VARCHAR(100),
+email VARCHAR(150) UNIQUE,
+phoneNumber VARCHAR(15),
+password VARCHAR(255),
+role ENUM('STOREMANAGER', 'WAREHOUSEMANAGER', 'ADMIN'),
+status ENUM('ACTIVE', 'INACTIVE'),
+createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE Store (
+storeId INT PRIMARY KEY AUTO_INCREMENT,
+storeName VARCHAR(150),
+storeAddress TEXT,
+storeType VARCHAR(50),
+storeSize INT,
+noOfAisles INT,
+operatingHours VARCHAR(100),
+storeManagerId INT,
+planogramDocument TEXT,
+FOREIGN KEY (storeManagerId) REFERENCES User(userId)
+);
+
+CREATE TABLE Product (
+productId INT PRIMARY KEY AUTO_INCREMENT,
+productName VARCHAR(150),
+categoryId INT,
+categoryName VARCHAR(100),
+price DECIMAL(10,2)
+);
+
+CREATE TABLE Sensor (
+sensorId INT PRIMARY KEY AUTO_INCREMENT,
+sensorStatus ENUM('ONLINE', 'OFFLINE', 'CALIBRATIONNEEDED'),
+sensorLevel ENUM('LOW', 'MEDIUM', 'HIGH'),
+updatedAt TIMESTAMP,
+quantity INT
+);
+
+CREATE TABLE Shelf (
+shelfId INT PRIMARY KEY AUTO_INCREMENT,
+storeId INT,
+aisleNumber INT,
+shelfSection VARCHAR(50),
+shelfCapacity INT,
+productId INT,
+sensorId INT,
+expiryDate DATE,
+FOREIGN KEY (storeId) REFERENCES Store(storeId),
+FOREIGN KEY (productId) REFERENCES Product(productId),
+FOREIGN KEY (sensorId) REFERENCES Sensor(sensorId)
+);
+
+CREATE TABLE StoreLog (
+logId INT PRIMARY KEY AUTO_INCREMENT,
+productId INT,
+storeId INT,
+logType ENUM('SALES', 'EXPIRED'),
+quantity INT,
+date DATE,
+FOREIGN KEY (productId) REFERENCES Product(productId),
+FOREIGN KEY (storeId) REFERENCES Store(storeId)
+);
+
+CREATE TABLE WareHouse (
+wareHouseId INT PRIMARY KEY AUTO_INCREMENT,
+wareHouseManagerId INT,
+location VARCHAR(255),
+storageCapacity INT,
+FOREIGN KEY (wareHouseManagerId) REFERENCES User(userId)
+);
+
+CREATE TABLE WareHouseStoreMapping (
+wareHouseStoreMappingId INT PRIMARY KEY AUTO_INCREMENT,
+wareHouseId INT,
+storeId INT,
+UNIQUE (wareHouseId, storeId),
+FOREIGN KEY (wareHouseId) REFERENCES WareHouse(wareHouseId),
+FOREIGN KEY (storeId) REFERENCES Store(storeId)
+);
+
+CREATE TABLE ReorderProposal (
+proposalId INT PRIMARY KEY AUTO_INCREMENT,
+storeId INT,
+estimatedDate DATE,
+urgencyLevel ENUM('LOW', 'MEDIUM', 'HIGH'),
+createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (storeId) REFERENCES Store(storeId)
+);
+
+CREATE TABLE ReorderProposalItems (
+proposalId INT,
+productId INT,
+quantity INT,
+PRIMARY KEY (proposalId, productId),
+FOREIGN KEY (proposalId) REFERENCES ReorderProposal(proposalId),
+FOREIGN KEY (productId) REFERENCES Product(productId)
+);
+
+CREATE TABLE ReorderRequest (
+requestId INT PRIMARY KEY AUTO_INCREMENT,
+wareHouseId INT,
+storeId INT,
+requestDate DATE,
+estimatedDate DATE,
+urgencyLevel ENUM('LOW', 'MEDIUM', 'HIGH'),
+status ENUM('PENDING', 'ACCEPTED', 'REJECTED', 'PARTIALLYFULLFILLED'),
+FOREIGN KEY (wareHouseId) REFERENCES WareHouse(wareHouseId),
+FOREIGN KEY (storeId) REFERENCES Store(storeId)
+);
+
+CREATE TABLE ReorderItems (
+requestId INT,
+productId INT,
+quantity INT,
+PRIMARY KEY (requestId, productId),
+FOREIGN KEY (requestId) REFERENCES ReorderRequest(requestId),
+FOREIGN KEY (productId) REFERENCES Product(productId)
+);
+
+CREATE TABLE ShipmentDetails (
+shipmentId INT PRIMARY KEY AUTO_INCREMENT,
+carrierName VARCHAR(100),
+estimatedDeliveryDate DATE,
+estimatedDeliveryTime TIME,
+status ENUM('PACKED', 'SHIPPED', 'INTRANSIT', 'DELIVERED'),
+requestId INT,
+deliveryDate DATE NULL,
+warehouseId INT,
+FOREIGN KEY (requestId) REFERENCES ReorderRequest(requestId),
+FOREIGN KEY (warehouseId) REFERENCES WareHouse(wareHouseId)
+);
+
+CREATE TABLE WareHouseInventory (
+inventoryId INT PRIMARY KEY AUTO_INCREMENT,
+wareHouseId INT,
+productId INT,
+quantity INT,
+batchNumber VARCHAR(100),
+expiryDate DATE,
+FOREIGN KEY (wareHouseId) REFERENCES WareHouse(wareHouseId),
+FOREIGN KEY (productId) REFERENCES Product(productId)
+);
+
+CREATE TABLE Issues (
+issueId INT PRIMARY KEY AUTO_INCREMENT,
+description TEXT,
+severity ENUM('LOW', 'MEDIUM', 'HIGH'),
+status ENUM('OPEN', 'INPROGRESS', 'RESOLVED'),
+userId INT,
+category VARCHAR(100),
+FOREIGN KEY (userId) REFERENCES User(userId)
+);
+
+CREATE TABLE AuditLogs (
+auditLogId INT PRIMARY KEY AUTO_INCREMENT,
+type ENUM('LOGINATTEMPT', 'REORDERAPPROVAL', 'CONFIGCHANGE', 'SENSORCONFIG'),
+timestamp TIMESTAMP,
+role VARCHAR(50),
+resource VARCHAR(255)
+);
