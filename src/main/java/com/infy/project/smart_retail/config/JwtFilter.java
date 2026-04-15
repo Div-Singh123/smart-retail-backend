@@ -1,7 +1,5 @@
 package com.infy.project.smart_retail.config;
 
-
-
 import java.util.ArrayList;
 
 import com.infy.project.smart_retail.service.JWTService;
@@ -74,6 +72,4 @@ public class JwtFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
-
-
 }
