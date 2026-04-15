@@ -2,11 +2,8 @@ package com.infy.project.smart_retail.service;
 
 import com.infy.project.smart_retail.dto.ProductDTO;
 import com.infy.project.smart_retail.entity.Product;
+import com.infy.project.smart_retail.exception.ProductException;
 import com.infy.project.smart_retail.repository.ProductRepository;
-import com.smartretail.dto.ProductDTO;
-import com.smartretail.entity.Product;
-import com.smartretail.exception.ProductException;
-import com.smartretail.repository.ProductRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
