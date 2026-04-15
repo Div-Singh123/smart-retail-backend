@@ -1,0 +1,96 @@
+package com.infy.project.smart_retail.controller;
+
+import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
+import com.infy.project.smart_retail.exception.UserException;
+import com.infy.project.smart_retail.exception.WareHouseException;
+import com.infy.project.smart_retail.service.WareHouseService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/warehouseoperator")
+@Validated
+@CrossOrigin(origins = "http://localhost:4200")
+public class WareHouseOperatorController {
+
+    private static final Logger logger = LoggerFactory.getLogger(WareHouseOperatorController.class);
+
+    private final WareHouseService wareHouseService;
+
+    public WareHouseOperatorController(WareHouseService wareHouseService) {
+        this.wareHouseService = wareHouseService;
+    }
+
+    // Check authentication
+    @GetMapping("/secure")
+    public ResponseEntity<Object> secure(Authentication authentication) {
+        String userId = (String) authentication.getPrincipal();
+
+        List<String> roles = authentication.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        return new ResponseEntity<>("UserId: " + userId + " Roles: " + roles, HttpStatus.OK);
+    }
+
+    // REGISTER WAREHOUSE (ADDED)
+    @PostMapping("/warehouse")
+    public ResponseEntity<Boolean> registerWareHouse(
+            @Validated @RequestBody WareHouseDTO wareHouseDTO) throws UserException {
+
+        logger.info("register WareHouse");
+
+        Boolean response = this.wareHouseService.registerWareHouse(wareHouseDTO);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    // GET WAREHOUSE
+    @GetMapping("/warehouse")
+    public ResponseEntity<WareHouseDTO> getWareHouse() throws UserException, WareHouseException {
+
+        logger.info("get WareHouse");
+
+        Integer userId = Integer.parseInt(
+                SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString()
+        );
+
+        WareHouseDTO wareHouseDTO = this.wareHouseService.getWareHouse(userId);
+
+        return new ResponseEntity<>(wareHouseDTO, HttpStatus.OK);
+    }
+
+    // UPDATE WAREHOUSE
+    @PutMapping("/warehouse")
+    public ResponseEntity<Object> updateWareHouse(
+            @Validated @RequestBody WareHouseDTO wareHouseDTO)
+            throws WareHouseException, UserException {
+
+        this.wareHouseService.updateWareHouse(wareHouseDTO);
+
+        return new ResponseEntity<>("WareHouse updated", HttpStatus.OK);
+    }
+
+    // DELETE WAREHOUSE
+    @DeleteMapping("/warehouse/{warehouseId}")
+    public ResponseEntity<String> deleteWareHouse(
+            @PathVariable("warehouseId") Integer warehouseId)
+            throws WareHouseException, UserException {
+
+        logger.info("delete WareHouse by WareHouse id");
+
+        this.wareHouseService.deleteWareHouse(warehouseId);
+
+        return new ResponseEntity<>("WareHouse deleted", HttpStatus.OK);
+    }
+}
