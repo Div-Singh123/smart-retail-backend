@@ -1,0 +1,176 @@
+-- Drop Database
+DROP DATABASE IF EXISTS smart_retail;
+
+-- Create Database
+CREATE DATABASE IF NOT EXISTS smart_retail;
+USE smart_retail;
+
+-- =========================
+-- Table: user
+-- =========================
+CREATE TABLE user (
+    user_id INT NOT NULL AUTO_INCREMENT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    email VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    phone VARCHAR(255) NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (user_id),
+    UNIQUE KEY uk_user_email (email),
+    UNIQUE KEY uk_user_username (user_name)
+);
+
+-- =========================
+-- Table: role
+-- =========================
+CREATE TABLE role (
+    request_id INT NOT NULL AUTO_INCREMENT,
+    role ENUM('ADMIN','STOREMANAGER','WAREHOUSEOPERATOR') NOT NULL,
+    status ENUM('ACTIVE','INACTIVE','PENDING') NOT NULL,
+    user_id INT NOT NULL,
+    PRIMARY KEY (request_id),
+    KEY fk_role_user (user_id),
+    CONSTRAINT fk_role_user FOREIGN KEY (user_id)
+        REFERENCES user(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- =========================
+-- Table: product
+-- =========================
+CREATE TABLE product (
+    product_id INT NOT NULL AUTO_INCREMENT,
+    product_name VARCHAR(255) NOT NULL,
+    category_name VARCHAR(255) NOT NULL,
+    price INT NOT NULL,
+    PRIMARY KEY (product_id)
+);
+
+-- =========================
+-- Table: sensor
+-- =========================
+CREATE TABLE sensor (
+    sensor_id INT NOT NULL AUTO_INCREMENT,
+    sensor_status ENUM('ACTIVE','INACTIVE','FAULTY') NOT NULL,
+    sensor_level ENUM('LOW','MEDIUM','HIGH') NOT NULL,
+    quantity INT NOT NULL,
+    PRIMARY KEY (sensor_id)
+);
+
+-- =========================
+-- Table: store
+-- =========================
+CREATE TABLE store (
+    store_id INT NOT NULL AUTO_INCREMENT,
+    store_name VARCHAR(255) NOT NULL,
+    location VARCHAR(255) NOT NULL,
+    type VARCHAR(255) NOT NULL,
+    size INT NOT NULL,
+    number_of_aisles INT NOT NULL,
+    operating_hours VARCHAR(255) NOT NULL,
+    user_id INT NOT NULL,
+    PRIMARY KEY (store_id),
+    CONSTRAINT fk_store_user FOREIGN KEY (user_id)
+        REFERENCES user(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- =========================
+-- Table: shelf
+-- =========================
+CREATE TABLE shelf (
+    shelf_id INT NOT NULL AUTO_INCREMENT,
+    aisle_number INT NOT NULL,
+    shelf_section VARCHAR(255) NOT NULL,
+    shelf_capacity INT NOT NULL,
+    expiry_date DATETIME NOT NULL,
+
+    product_id INT,
+    sensor_id INT,
+    store_id INT,
+
+    PRIMARY KEY (shelf_id),
+
+    CONSTRAINT fk_shelf_product FOREIGN KEY (product_id)
+        REFERENCES product(product_id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_shelf_sensor FOREIGN KEY (sensor_id)
+        REFERENCES sensor(sensor_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_shelf_store FOREIGN KEY (store_id)
+        REFERENCES store(store_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    UNIQUE KEY uk_shelf_sensor (sensor_id)
+);
+
+-- =========================
+-- USERS
+-- =========================
+INSERT INTO user (created_at, email, password, phone, user_name)
+VALUES
+(NOW(6), 'admin@example.com', 'admin', '9876543210', 'admin'),
+(NOW(6), 'manager1@example.com', 'manager', '9123456780', 'manager1'),
+(NOW(6), 'manager2@example.com', 'manager', '9988776655', 'manager2');
+
+-- =========================
+-- STORES
+-- =========================
+INSERT INTO store (store_name, location, type, size, number_of_aisles, operating_hours, user_id)
+VALUES
+('Smart Retail A', 'Bangalore', 'Supermarket', 5000, 5, '9AM-9PM', 2),
+('Smart Retail B', 'Hyderabad', 'Hypermarket', 8000, 8, '10AM-10PM', 3);
+
+-- =========================
+-- PRODUCTS
+-- =========================
+INSERT INTO product (product_name, category_name, price)
+VALUES
+('Milk', 'Dairy', 50),
+('Rice', 'Grains', 1200),
+('Bread', 'Bakery', 40),
+('Eggs', 'Poultry', 180);
+
+-- =========================
+-- SENSORS
+-- =========================
+INSERT INTO sensor (sensor_status, sensor_level, quantity)
+VALUES
+('ONLINE', 'HIGH', 100),
+('ONLINE', 'MEDIUM', 60),
+('OFFLINE', 'LOW', 10),
+('ONLINE', 'HIGH', 200);
+
+-- =========================
+-- SHELVES
+-- =========================
+INSERT INTO shelf (
+    aisle_number,
+    shelf_section,
+    shelf_capacity,
+    expiry_date,
+    product_id,
+    sensor_id,
+    store_id
+)
+VALUES
+(1, 'Top-A', 200, '2026-12-31', 1, 1, 1),
+(1, 'Middle-B', 150, '2026-10-15', 2, 2, 1),
+(2, 'Bottom-C', 300, '2026-08-20', 3, 3, 2),
+(3, 'Top-D', 250, '2026-11-05', 4, 4, 2);
+
+-- =========================
+-- ROLES
+-- =========================
+INSERT INTO role (role, status, user_id)
+VALUES
+('ADMIN', 'ACTIVE', 1),
+('STOREMANAGER', 'ACTIVE', 2),
+('STOREMANAGER', 'ACTIVE', 3);
