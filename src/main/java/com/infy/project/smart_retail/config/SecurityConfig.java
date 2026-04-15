@@ -1,5 +1,6 @@
 package com.infy.project.smart_retail.config;
 
+import com.infy.project.smart_retail.utility.JwtAuthenticateEntryPoint;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,24 +16,30 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 public class SecurityConfig {
 
     @Autowired
-private JwtFilter jwtFilter;
+    private JwtFilter jwtFilter;
+
+    @Autowired
+    private JwtAuthenticateEntryPoint jwtAuthenticateEntryPoint;
+
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
- @Bean
-public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-    http
-        .csrf(csrf -> csrf.disable())
-        .cors(cors -> {})
-        .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/users/**").permitAll() // login/register open
-            .anyRequest().authenticated()             // ðŸ”’ everything else secured
-        )
-        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
-
-    return http.build();
-}
+        http.csrf(csrf -> csrf.disable())
+                .cors(cors -> {})
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/users/login", "/users/register").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/storemanager/**").hasRole("STOREMANAGER")
+                        .requestMatchers("/warehouseoperator/**").hasRole("WAREHOUSEOPERATOR")
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        http.exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticateEntryPoint));
+        return http.build();
+    }
 }

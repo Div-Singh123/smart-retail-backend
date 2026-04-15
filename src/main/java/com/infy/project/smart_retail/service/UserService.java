@@ -1,79 +1,99 @@
 package com.infy.project.smart_retail.service;
 
-import java.time.LocalDateTime;
 //import java.util.Optional;
 
+import com.infy.project.smart_retail.dto.LoginDTO;
+import com.infy.project.smart_retail.dto.RoleDTO;
+import com.infy.project.smart_retail.dto.UserDTO;
+import com.infy.project.smart_retail.entity.Role;
+import com.infy.project.smart_retail.entity.User;
+import com.infy.project.smart_retail.enums.Roles;
+import com.infy.project.smart_retail.enums.Statuses;
+import com.infy.project.smart_retail.exception.UserException;
+import com.infy.project.smart_retail.repository.RoleRepository;
+import com.infy.project.smart_retail.repository.UserRepository;
+import com.infy.project.smart_retail.utility.Extractor;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
-import com.infy.project.smart_retail.config.JwtUtil;
-import com.infy.project.smart_retail.dto.LoginDTO;
-import com.infy.project.smart_retail.dto.UserDTO;
-//import com.smartretail.entity.RoleRequest;
-//import com.smartretail.entity.Role;
-import com.infy.project.smart_retail.entity.User;
-//import com.smartretail.repository.RoleRequestRepository;
-import com.infy.project.smart_retail.repository.UserRepository;
+import java.util.*;
 
 @Service
 
 public class UserService {
-  @Autowired
-  private UserRepository userRepo;
 
-  @Autowired
-  ModelMapper modelMapper;
+    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 
-  @Autowired
-  private BCryptPasswordEncoder passwordEncoder;
+    @Autowired
+    private UserRepository userRepo;
 
-  @Autowired
-  private JwtUtil jwtUtil;
+    @Autowired
+    ModelMapper modelMapper;
 
-  // service for registering the user
-  public User register(UserDTO userdto) {
-      if (userRepo.findByEmail(userdto.getEmail()).isPresent()) {
-          throw new RuntimeException("user already exists");
+    @Autowired
+    private BCryptPasswordEncoder passwordEncoder;
 
-      }
+    @Autowired
+    private JWTService jwtService;
 
-      User user = modelMapper.map(userdto, User.class);
+    @Autowired
+    private RoleRepository roleRepository;
 
-      user.setRole(null);
+    @Autowired
+    private Extractor extractor;
 
-      user.setPassword(passwordEncoder.encode(userdto.getPassword()));
-      user.setCreatedAt(LocalDateTime.now());
+    // service for registering the user
+    public UserDTO register(UserDTO userdto) {
+        logger.info("Register User");
+        Optional<User> optional = userRepo.findUserByEmail(userdto.getEmail());
+        logger.info("checking for duplicate email");
+        if(optional.isPresent()){
+            throw new UserException("user.alreadyexists", "USER_ALREADY_REGISTERED", HttpStatus.CONFLICT);
+        }
+        User user = modelMapper.map(userdto, User.class);
+        user.setPassword(passwordEncoder.encode(userdto.getPassword()));
+        return this.modelMapper.map(userRepo.save(user), UserDTO.class);
+    }
 
-      // create new user
+    // service for login
+    public String login(LoginDTO dto) {
 
-      // add and return the added new user
-      return userRepo.save(user);
-  }
+        User user = userRepo.findUserByEmail(dto.getEmail())
+                .orElseThrow(() ->new UserException("user.notfound","USER_NOT_FOUND",HttpStatus.NOT_FOUND));
+//        **********************************************************************
+//        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+//            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+//        }
+//        **********************************************************************
+        List<Role> authorities = this.roleRepository.findRoleByUser_UserId(user.getUserId());
+        List<String> roles = authorities.stream()
+                .map(role -> role.getRole().name())
+                .toList();
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("userId", user.getUserId());
+        claims.put("roles", roles);
+        return jwtService.generateToken(claims, user);
+    }
 
-  // service for login
-  public String login(LoginDTO dto) {
-
-      User user = userRepo.findByEmail(dto.getEmail())
-              .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-
-      if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-          throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
-      }
-      // password matching debug
-      // System.out.println("MATCH: " + passwordEncoder.matches(dto.getPassword(),
-      // user.getPassword()));
-
-      
-
-      return jwtUtil.generateToken(user.getEmail());
-  }
-
-  // servicxe for requesting and storing the request in repo
-
+    public List<RoleDTO> getRolesByUserId() {
+        Integer userId = this.extractor.getUserId();
+        List<RoleDTO> roles = new ArrayList<>(roleRepository.findRoleByUser_UserId(userId).stream().map((r) -> modelMapper.map(r, RoleDTO.class)).toList());
+        Set<Roles> rolesSet = new HashSet<>();
+        rolesSet.add(Roles.STOREMANAGER);
+        rolesSet.add(Roles.ADMIN);
+        rolesSet.add(Roles.WAREHOUSEOPERATOR);
+        for(RoleDTO role : roles){
+            rolesSet.remove(role.getRole());
+        }
+        for(Roles role:rolesSet){
+            roles.add(RoleDTO.builder().role(role).status(Statuses.NOT_ASSIGNED).build());
+        }
+        logger.info(roles.toString());
+        return roles;
+    }
 }
-

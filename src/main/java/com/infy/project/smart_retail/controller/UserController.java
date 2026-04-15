@@ -1,16 +1,24 @@
 package com.infy.project.smart_retail.controller;
 
-
+import com.infy.project.smart_retail.dto.APIResponse;
 import com.infy.project.smart_retail.dto.LoginDTO;
+import com.infy.project.smart_retail.dto.RoleDTO;
 import com.infy.project.smart_retail.dto.UserDTO;
-import com.infy.project.smart_retail.entity.User;
+import com.infy.project.smart_retail.dto.storedto.StoreDTO;
+import com.infy.project.smart_retail.exception.UserException;
+import com.infy.project.smart_retail.service.StoreService;
 import com.infy.project.smart_retail.service.UserService;
-
 import jakarta.validation.Valid;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -18,12 +26,21 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins = "http://localhost:4200")
 public class UserController {
 
-    @Autowired
-    private UserService userService;
+    private static final Logger logger = LoggerFactory.getLogger(UserController.class);
+
+    private final UserService userService;
+    private final StoreService storeService;
+
+    public UserController(UserService userService, StoreService storeService) {
+        this.userService = userService;
+        this.storeService = storeService;
+    }
 
     @PostMapping("/register") // signup a user
-    public User register(@Valid @RequestBody UserDTO userDTO) {
-        return userService.register(userDTO);
+    public ResponseEntity<APIResponse<UserDTO>> register(@Valid @RequestBody UserDTO userDTO) {
+        logger.info("Register User");
+        userDTO = userService.register(userDTO);
+        return new ResponseEntity<>(APIResponse.success("USER_REGISTER_SUCCESS", userDTO, "Successfully registered"), HttpStatus.CREATED);
     }
 
     @PostMapping("/login")
@@ -32,11 +49,30 @@ public class UserController {
     }
 
     @GetMapping("/secure")
-    public String secure() {
-        return "You are authenticated!";
+    public String secure(Authentication authentication) {
+        String userId = (String) authentication.getPrincipal();
+
+        List<String> roles = authentication.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        return "UserId: " + userId + " Roles: " + roles;
     }
 
-  
+    @PostMapping("/registerstore")
+    public ResponseEntity<APIResponse<String>> registerStore(@Validated @RequestBody StoreDTO storeDTO) throws UserException {
+        logger.info("register store");
+        if(this.storeService.registerStore(storeDTO))
+            return new ResponseEntity<>(APIResponse.successMessage("STOREMANAGER_ROLE_REGISTER_SUCCESS","Request submitted"), HttpStatus.CREATED);
+        else
+            throw new UserException("error.user.role_register_fail", "STOREMANAGER_ROLE_REGISTER_FAIL", HttpStatus.BAD_REQUEST);
+    }
 
+    @GetMapping("/roles")
+    public ResponseEntity<APIResponse<List<RoleDTO>>> getRoles() {
+        logger.info("getRoles");
+        return new ResponseEntity<>(APIResponse.success("ROLE_LIST_RETRIEVAL_SUCCESS", this.userService.getRolesByUserId(), "Roles retrieved"), HttpStatus.OK);
+    }
 
 }
