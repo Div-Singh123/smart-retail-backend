@@ -1,6 +1,6 @@
 package com.infy.project.smart_retail.entity.warehouseentity;
 
-import com.smartretail.entity.Product;
+import com.infy.project.smart_retail.entity.Product;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;

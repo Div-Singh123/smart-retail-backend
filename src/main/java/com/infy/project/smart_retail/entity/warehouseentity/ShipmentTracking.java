@@ -1,6 +1,6 @@
 package com.infy.project.smart_retail.entity.warehouseentity;
 
-import com.smartretail.enums.ShipmentStatus;
+import com.infy.project.smart_retail.enums.ShipmentStatus;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
