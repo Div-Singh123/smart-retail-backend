@@ -22,7 +22,7 @@ import java.util.List;
 @RequestMapping("/warehouse")
 @Validated
 @CrossOrigin(origins = "http://localhost:4200")
-public class WareHouseInventoryController {
+public class    WareHouseInventoryController {
 
     private static final Logger logger = LoggerFactory.getLogger(WareHouseInventoryController.class);
 

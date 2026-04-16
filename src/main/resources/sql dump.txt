@@ -132,7 +132,7 @@ CREATE TABLE warehouse (
 -- =========================
 -- Table: warehouse_inventory
 -- =========================
-CREATE TABLE warehouse_inventory (
+CREATE TABLE ware_house_inventory (
     inventory_id INT NOT NULL AUTO_INCREMENT,
     product_id INT NOT NULL,
     ware_house_id INT NOT NULL,
@@ -234,7 +234,7 @@ VALUES
 -- =========================
 -- warehouse_inventory
 -- =========================
-INSERT INTO warehouse_inventory (product_id, ware_house_id)
+INSERT INTO ware_house_inventory (product_id, ware_house_id)
 VALUES
 (1, 1),
 (2, 1),
