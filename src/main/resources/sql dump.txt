@@ -52,10 +52,17 @@ CREATE TABLE product (
 -- =========================
 CREATE TABLE sensor (
     sensor_id INT NOT NULL AUTO_INCREMENT,
-    sensor_status ENUM('ACTIVE','INACTIVE','FAULTY') NOT NULL,
-    sensor_level ENUM('LOW','MEDIUM','HIGH') NOT NULL,
+    sensor_status ENUM('ONLINE','OFFLINE','CALIBRATIONNEEDED') NOT NULL,
     quantity INT NOT NULL,
-    PRIMARY KEY (sensor_id)
+    capacity INT NOT NULL,
+    product_id INT,
+    product_expiry_date DATE NOT NULL,
+    PRIMARY KEY (sensor_id),
+
+    CONSTRAINT fk_sensor_product FOREIGN KEY (product_id)
+        REFERENCES product(product_id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
 );
 
 -- =========================
@@ -84,19 +91,10 @@ CREATE TABLE shelf (
     shelf_id INT NOT NULL AUTO_INCREMENT,
     aisle_number INT NOT NULL,
     shelf_section VARCHAR(255) NOT NULL,
-    shelf_capacity INT NOT NULL,
-    expiry_date DATETIME NOT NULL,
-
-    product_id INT,
     sensor_id INT,
     store_id INT,
 
     PRIMARY KEY (shelf_id),
-
-    CONSTRAINT fk_shelf_product FOREIGN KEY (product_id)
-        REFERENCES product(product_id)
-        ON DELETE SET NULL
-        ON UPDATE CASCADE,
 
     CONSTRAINT fk_shelf_sensor FOREIGN KEY (sensor_id)
         REFERENCES sensor(sensor_id)
@@ -110,15 +108,14 @@ CREATE TABLE shelf (
 
     UNIQUE KEY uk_shelf_sensor (sensor_id)
 );
-
 -- =========================
 -- USERS
 -- =========================
 INSERT INTO user (created_at, email, password, phone, user_name)
 VALUES
-(NOW(6), 'admin@example.com', 'admin', '9876543210', 'admin'),
-(NOW(6), 'manager1@example.com', 'manager', '9123456780', 'manager1'),
-(NOW(6), 'manager2@example.com', 'manager', '9988776655', 'manager2');
+(NOW(), 'admin@example.com', 'admin', '9876543210', 'admin'),
+(NOW(), 'manager1@example.com', 'manager', '9123456780', 'manager1'),
+(NOW(), 'manager2@example.com', 'manager', '9988776655', 'manager2');
 
 -- =========================
 -- STORES
@@ -136,35 +133,37 @@ VALUES
 ('Milk', 'Dairy', 50),
 ('Rice', 'Grains', 1200),
 ('Bread', 'Bakery', 40),
-('Eggs', 'Poultry', 180);
+('Eggs', 'Poultry', 180),
+('Butter', 'Dairy', 250),
+('Cheese', 'Dairy', 300),
+('Wheat Flour', 'Grains', 600),
+('Soft Drinks', 'Beverages', 80),
+('Biscuits', 'Snacks', 30);
 
 -- =========================
--- SENSORS
+-- SENSORS (Product + Expiry stored here)
 -- =========================
-INSERT INTO sensor (sensor_status, sensor_level, quantity)
+INSERT INTO sensor (sensor_status, quantity, capacity, product_id, product_expiry_date)
 VALUES
-('ONLINE', 'HIGH', 100),
-('ONLINE', 'MEDIUM', 60),
-('OFFLINE', 'LOW', 10),
-('ONLINE', 'HIGH', 200);
+('ONLINE', 100, 200, 1, '2026-12-31'),
+('ONLINE', 60, 200, 2, '2026-10-15'),
+('OFFLINE', 10, 200, 3, '2026-08-20'),
+('ONLINE', 200, 200, 4, '2026-11-05');
 
 -- =========================
--- SHELVES
+-- SHELVES (Mapping sensor → store)
 -- =========================
 INSERT INTO shelf (
     aisle_number,
     shelf_section,
-    shelf_capacity,
-    expiry_date,
-    product_id,
     sensor_id,
     store_id
 )
 VALUES
-(1, 'Top-A', 200, '2026-12-31', 1, 1, 1),
-(1, 'Middle-B', 150, '2026-10-15', 2, 2, 1),
-(2, 'Bottom-C', 300, '2026-08-20', 3, 3, 2),
-(3, 'Top-D', 250, '2026-11-05', 4, 4, 2);
+(1, 'Top-A', 1, 1),
+(1, 'Middle-B', 2, 1),
+(2, 'Bottom-C', 3, 2),
+(3, 'Top-D', 4, 2);
 
 -- =========================
 -- ROLES
