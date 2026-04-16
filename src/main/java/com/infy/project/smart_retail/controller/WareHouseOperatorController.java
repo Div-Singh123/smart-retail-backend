@@ -43,18 +43,6 @@ public class WareHouseOperatorController {
         return new ResponseEntity<>("UserId: " + userId + " Roles: " + roles, HttpStatus.OK);
     }
 
-    // REGISTER WAREHOUSE (ADDED)
-    @PostMapping("/warehouse")
-    public ResponseEntity<Boolean> registerWareHouse(
-            @Validated @RequestBody WareHouseDTO wareHouseDTO) throws UserException {
-
-        logger.info("register WareHouse");
-
-        Boolean response = this.wareHouseService.registerWareHouse(wareHouseDTO);
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
     // GET WAREHOUSE
     @GetMapping("/warehouse")
     public ResponseEntity<WareHouseDTO> getWareHouse() throws UserException, WareHouseException {
