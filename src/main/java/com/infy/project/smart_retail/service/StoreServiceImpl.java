@@ -264,9 +264,9 @@ public class StoreServiceImpl implements StoreService {
                         .build();
         this.storeLogRepository.save(storeLog);
     }
-
+    @Transactional
     @Override
-    public void logStoreClearExpired(Integer storeId) {
+    public Integer logStoreClearExpired(Integer storeId) {
         // chekc if store exists or not first
         // then get the list of shelves
         // go through each shelf check if expired or not
@@ -274,6 +274,7 @@ public class StoreServiceImpl implements StoreService {
         // create a new entry in storeLog
         List<Shelf> shelves = this.shelfRepository.findByStore_StoreId(storeId);
         List<StoreLog> storeLogs = new ArrayList<>();
+        Integer count = 0;
         if(shelves.isEmpty())
             throw new StoreException("error.store.no_shelves", "STORE_GOT_NO_SHELVES", HttpStatus.NOT_FOUND);
         for(Shelf shelf : shelves){
@@ -291,8 +292,10 @@ public class StoreServiceImpl implements StoreService {
                 sensor.setQuantity(0);
                 sensor.setProductExpiryDate(null);
                 this.sensorRepository.save(sensor);
+                count++;
             }
         }
         this.storeLogRepository.saveAll(storeLogs);
+        return count;
     }
 }
