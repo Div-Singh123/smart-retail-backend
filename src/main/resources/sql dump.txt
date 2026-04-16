@@ -108,6 +108,49 @@ CREATE TABLE shelf (
 
     UNIQUE KEY uk_shelf_sensor (sensor_id)
 );
+
+
+-- =========================
+-- Table: warehouse
+-- =========================
+CREATE TABLE warehouse (
+    ware_house_id INT NOT NULL AUTO_INCREMENT,
+    location VARCHAR(255) NOT NULL,
+    warehouse_name VARCHAR(255) NOT NULL,
+    storage_capacity INT NOT NULL,
+
+    user_id INT NOT NULL,
+
+    PRIMARY KEY (ware_house_id),
+
+    CONSTRAINT fk_warehouse_user FOREIGN KEY (user_id)
+        REFERENCES user(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- =========================
+-- Table: warehouse_inventory
+-- =========================
+CREATE TABLE warehouse_inventory (
+    inventory_id INT NOT NULL AUTO_INCREMENT,
+    product_id INT NOT NULL,
+    ware_house_id INT NOT NULL,
+
+    PRIMARY KEY (inventory_id),
+
+    CONSTRAINT fk_inventory_product FOREIGN KEY (product_id)
+        REFERENCES product(product_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_inventory_warehouse FOREIGN KEY (ware_house_id)
+        REFERENCES warehouse(ware_house_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+
 -- =========================
 -- USERS
 -- =========================
@@ -177,3 +220,27 @@ VALUES
 ('STOREMANAGER', 'ACTIVE', 3),
 ('WAREHOUSEOPERATOR', 'ACTIVE', 4),
 ('WAREHOUSEOPERATOR', 'ACTIVE', 5);
+
+
+-- =========================
+-- warehouse
+-- =========================
+
+INSERT INTO warehouse (location, warehouse_name, storage_capacity, user_id)
+VALUES
+('Bangalore', 'Central Warehouse A', 10000, 4),
+('Hyderabad', 'Central Warehouse B', 15000, 5);
+
+-- =========================
+-- warehouse_inventory
+-- =========================
+INSERT INTO warehouse_inventory (product_id, ware_house_id)
+VALUES
+(1, 1),
+(2, 1),
+(3, 1),
+(4, 1),
+(1, 2),
+(2, 2),
+(3, 2),
+(4, 2);
