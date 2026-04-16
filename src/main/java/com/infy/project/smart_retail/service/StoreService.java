@@ -26,5 +26,5 @@ public interface    StoreService {
     List<ShelfDTO> getLowInventoryList(Integer storeId, Integer minimumThreshold);
     List<ShelfDTO> getShelvesExpiryInfo(Integer storeId);
     void logStoreSale(SaleRequestDTO saleRequestDTO, Integer sensorId) throws SensorException;
-    void logStoreClearExpired(Integer storeId);
+    Integer logStoreClearExpired(Integer storeId);
 }

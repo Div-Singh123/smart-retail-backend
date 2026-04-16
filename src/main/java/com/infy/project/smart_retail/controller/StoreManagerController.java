@@ -149,8 +149,8 @@ public class StoreManagerController {
     public ResponseEntity<APIResponse> logStoreClearexpire(
             @PathVariable("storeid") Integer storeid
     ){
-        this.storeService.logStoreClearExpired(storeid);
-        return new ResponseEntity<>(APIResponse.successMessage("STORE_LOG_CLEAR_EXPIRED_SUCCESS", "Expired products were removed and logged"), HttpStatus.CREATED);
+        Integer count = this.storeService.logStoreClearExpired(storeid);
+        return new ResponseEntity<>(APIResponse.successMessage("STORE_LOG_CLEAR_EXPIRED_SUCCESS", ""+count + " expired shelves were cleared and logged"), HttpStatus.CREATED);
     }
 
 }
