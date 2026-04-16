@@ -2,8 +2,11 @@ package com.infy.project.smart_retail.utility;
 
 import com.infy.project.smart_retail.dto.APIResponse;
 import com.infy.project.smart_retail.exception.HttpException;
+import com.infy.project.smart_retail.service.StoreServiceImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.security.SignatureException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -14,6 +17,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+//    private static final Logger logger = LoggerFactory.getLogger(StoreServiceImpl.class);
 
     private final ErrorMessageSource errorMessageSource;
 
@@ -37,7 +42,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpException.class)
     public ResponseEntity<APIResponse> handleException(HttpException exception) {
         return new ResponseEntity<>(APIResponse
-                .failure(exception.getErrorCode(),exception.getMessage()),exception.getHttpStatus());
+                .failure(exception.getErrorCode(),exception.getMessageKey()),exception.getHttpStatus());
     }
 
     @ExceptionHandler(Exception.class)
