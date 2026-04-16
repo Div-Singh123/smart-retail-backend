@@ -5,9 +5,11 @@ import com.infy.project.smart_retail.dto.LoginDTO;
 import com.infy.project.smart_retail.dto.RoleDTO;
 import com.infy.project.smart_retail.dto.UserDTO;
 import com.infy.project.smart_retail.dto.storedto.StoreDTO;
+import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
 import com.infy.project.smart_retail.exception.UserException;
 import com.infy.project.smart_retail.service.StoreService;
 import com.infy.project.smart_retail.service.UserService;
+import com.infy.project.smart_retail.service.WareHouseService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,10 +32,12 @@ public class UserController {
 
     private final UserService userService;
     private final StoreService storeService;
+    private final WareHouseService wareHouseService;
 
-    public UserController(UserService userService, StoreService storeService) {
+    public UserController(UserService userService, StoreService storeService, WareHouseService wareHouseService) {
         this.userService = userService;
         this.storeService = storeService;
+        this.wareHouseService = wareHouseService;
     }
 
     @PostMapping("/register") // signup a user
@@ -73,6 +77,18 @@ public class UserController {
     public ResponseEntity<APIResponse<List<RoleDTO>>> getRoles() {
         logger.info("getRoles");
         return new ResponseEntity<>(APIResponse.success("ROLE_LIST_RETRIEVAL_SUCCESS", this.userService.getRolesByUserId(), "Roles retrieved"), HttpStatus.OK);
+    }
+
+    @PostMapping("/warehouseregister")
+    public ResponseEntity<APIResponse<String>> registerWareHouse(
+            @Validated @RequestBody WareHouseDTO wareHouseDTO) throws UserException {
+
+        logger.info("register WareHouse");
+
+        if(this.wareHouseService.registerWareHouse(wareHouseDTO))
+            return new ResponseEntity<>(APIResponse.successMessage("WAREHOUSEOPERATOR_ROLE_REGISTER_SUCCESS","Request submitted"), HttpStatus.CREATED);
+        else
+            throw new UserException("error.user.role_register_fail", "WAREHOUSEOPERATOR_ROLE_REGISTER_FAIL", HttpStatus.BAD_REQUEST);
     }
 
 }
