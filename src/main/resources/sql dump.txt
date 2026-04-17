@@ -173,6 +173,27 @@ CREATE TABLE ware_house_inventory (
         ON UPDATE CASCADE
 );
 
+-- =========================
+-- Table: issue
+-- =========================
+
+CREATE TABLE issue (
+    issue_id INT NOT NULL AUTO_INCREMENT,
+    description VARCHAR(255) NOT NULL,
+    reporter VARCHAR(255) NOT NULL,
+    severity ENUM('LOW','MEDIUM','HIGH') NOT NULL,
+    status ENUM('OPEN','IN_PROGRESS','RESOLVED') NOT NULL,
+    date DATE,
+    role ENUM('ADMIN','STOREMANAGER','WAREHOUSEOPERATOR') ,
+    user_id INT,
+    PRIMARY KEY (issue_id),
+    CONSTRAINT fk_issue_user FOREIGN KEY (user_id)
+            REFERENCES user(user_id)
+            ON DELETE CASCADE
+            ON UPDATE CASCADE
+);
+
+
 
 -- =========================
 -- USERS
@@ -184,6 +205,8 @@ VALUES
 (NOW(), 'manager2@example.com', 'manager', '9988776655', 'manager2'),
 (NOW(), 'operator1@example.com', 'operator', '9801234567', 'operator1'),
 (NOW(), 'operator2@example.com', 'operator', '9701234568', 'operator2');
+
+
 
 -- =========================
 -- STORES
@@ -244,6 +267,15 @@ VALUES
 ('STOREMANAGER', 'ACTIVE', 3),
 ('WAREHOUSEOPERATOR', 'ACTIVE', 4),
 ('WAREHOUSEOPERATOR', 'ACTIVE', 5);
+
+
+-- =========================
+-- issue
+-- =========================
+INSERT INTO issue (description,reporter,severity,status,date,role,user_id)
+VALUES
+('Stock mismatch in aisle 3','Ravi','HIGH','OPEN','2026-04-15','STOREMANAGER',2),
+('Damaged product found','Jack','HIGH','OPEN','2026-04-16','WAREHOUSEOPERATOR',4);
 
 
 -- =========================
