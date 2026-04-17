@@ -29,10 +29,7 @@ public class IssueDTO {
 
     @NotNull(message = "")
     private IssueStatuses status;
-
-
     private LocalDate date;
 
-    @NotNull(message = "")
-    private Roles role;
+
 }

@@ -1,8 +1,12 @@
 package com.infy.project.smart_retail.controller;
 
+import com.infy.project.smart_retail.dto.APIResponse;
+import com.infy.project.smart_retail.dto.IssueDTO;
 import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
+import com.infy.project.smart_retail.enums.Roles;
 import com.infy.project.smart_retail.exception.UserException;
 import com.infy.project.smart_retail.exception.WareHouseException;
+import com.infy.project.smart_retail.service.IssueService;
 import com.infy.project.smart_retail.service.WareHouseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,9 +29,11 @@ public class WareHouseOperatorController {
     private static final Logger logger = LoggerFactory.getLogger(WareHouseOperatorController.class);
 
     private final WareHouseService wareHouseService;
+    private final IssueService issueService;
 
-    public WareHouseOperatorController(WareHouseService wareHouseService) {
+    public WareHouseOperatorController(WareHouseService wareHouseService,IssueService issueService) {
         this.wareHouseService = wareHouseService;
+        this.issueService=issueService;
     }
 
     // Check authentication
@@ -80,5 +86,14 @@ public class WareHouseOperatorController {
         this.wareHouseService.deleteWareHouse(warehouseId);
 
         return new ResponseEntity<>("WareHouse deleted", HttpStatus.OK);
+    }
+
+    //raise issue as warehouse operator
+    @PostMapping("/issue")
+    public ResponseEntity<APIResponse<IssueDTO>> createIssue(@RequestBody IssueDTO issueDTO)
+    {
+        IssueDTO response = issueService.createIssue(issueDTO, Roles.STOREMANAGER);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(APIResponse.success("201",response,"ISSUE_CREATED_SUCCESSFULLY"));
     }
 }

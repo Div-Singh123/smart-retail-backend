@@ -1,5 +1,6 @@
 package com.infy.project.smart_retail.entity.issue;
 
+import com.infy.project.smart_retail.entity.Role;
 import com.infy.project.smart_retail.entity.User;
 import com.infy.project.smart_retail.enums.IssueStatuses;
 import com.infy.project.smart_retail.enums.Roles;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Entity
@@ -24,8 +26,6 @@ public class Issue {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="issue_id")
     private Integer issueId;
-
-
     private String description;
 
     private String reporter;
@@ -45,4 +45,6 @@ public class Issue {
     @ManyToOne
     @JoinColumn(name="user_id")
     private User user;
+
+
 }
