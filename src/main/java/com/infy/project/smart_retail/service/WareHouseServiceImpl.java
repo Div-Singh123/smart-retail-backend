@@ -137,7 +137,7 @@ public class WareHouseServiceImpl implements WareHouseService {
             throw new UserException("error.user.unauthorised",
                     "USER_UNAUTHORIZED", HttpStatus.FORBIDDEN);
 
-        // ✅ FIXED: Safe update (no ModelMapper overwrite)
+
         wareHouse.setWarehouseName(wareHouseDTO.getWarehouseName());
         wareHouse.setLocation(wareHouseDTO.getLocation());
         wareHouse.setStorageCapacity(wareHouseDTO.getStorageCapacity());
