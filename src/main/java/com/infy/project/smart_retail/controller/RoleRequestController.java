@@ -4,7 +4,7 @@ package com.infy.project.smart_retail.controller;
 
 import com.infy.project.smart_retail.dto.RoleDTO;
 import com.infy.project.smart_retail.entity.Role;
-import com.infy.project.smart_retail.service.RoleRequestServiceImpl;
+import com.infy.project.smart_retail.service.AdminServiceImpl;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class RoleRequestController {
 
     @Autowired
-    private RoleRequestServiceImpl roleRequestServiceImpl;
+    private AdminServiceImpl roleRequestServiceImpl;
 
     //User requests a role                       WORKING
     @PostMapping("/request")

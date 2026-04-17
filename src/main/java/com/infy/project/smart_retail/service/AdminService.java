@@ -5,7 +5,7 @@ import com.infy.project.smart_retail.enums.Roles;
 
 import java.util.List;
 
-public interface RoleRequestService {
+public interface AdminService {
 
     Role requestRole(Integer userId, Roles role);
 

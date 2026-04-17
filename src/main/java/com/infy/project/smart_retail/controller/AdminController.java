@@ -4,7 +4,7 @@ package com.infy.project.smart_retail.controller;
 import com.infy.project.smart_retail.dto.storedto.StoreDTO;
 import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
 import com.infy.project.smart_retail.entity.Role;
-import com.infy.project.smart_retail.service.RoleRequestServiceImpl;
+import com.infy.project.smart_retail.service.AdminServiceImpl;
 import com.infy.project.smart_retail.service.StoreService;
 import com.infy.project.smart_retail.service.WareHouseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +21,7 @@ import java.util.List;
 public class AdminController {
 
     @Autowired
-    private RoleRequestServiceImpl roleRequestServiceImpl;
+    private AdminServiceImpl roleRequestServiceImpl;
 
     @Autowired
     private StoreService storeService;
@@ -32,6 +32,7 @@ public class AdminController {
     // Get all pending role requests
     @GetMapping("/role-requests")                //WORKKING
     public List<Role> getPendingRequests() {
+
         return roleRequestServiceImpl.getPendingRequests();
     }
 

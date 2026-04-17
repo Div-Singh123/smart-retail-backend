@@ -1,17 +1,21 @@
 package com.infy.project.smart_retail.controller;
 
 import com.infy.project.smart_retail.dto.APIResponse;
+import com.infy.project.smart_retail.dto.IssueDTO;
 import com.infy.project.smart_retail.dto.storedto.SaleRequestDTO;
 import com.infy.project.smart_retail.dto.storedto.ShelfDTO;
 import com.infy.project.smart_retail.dto.storedto.StoreDTO;
 import com.infy.project.smart_retail.dto.storedto.StoreLogDTO;
+import com.infy.project.smart_retail.enums.Roles;
 import com.infy.project.smart_retail.exception.StoreException;
 import com.infy.project.smart_retail.exception.UserException;
+import com.infy.project.smart_retail.service.IssueService;
 import com.infy.project.smart_retail.service.StoreService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,8 +33,10 @@ public class StoreManagerController {
     private static final Logger logger = LoggerFactory.getLogger(StoreManagerController.class);
 
     private final StoreService storeService;
-    public StoreManagerController(StoreService storeService) {
+    private final IssueService issueService;
+    public StoreManagerController(StoreService storeService,IssueService issueService) {
         this.storeService = storeService;
+        this.issueService=issueService;
     }
 
     @GetMapping("/secure")
@@ -151,6 +157,16 @@ public class StoreManagerController {
     ){
         Integer count = this.storeService.logStoreClearExpired(storeid);
         return new ResponseEntity<>(APIResponse.successMessage("STORE_LOG_CLEAR_EXPIRED_SUCCESS", ""+count + " expired shelves were cleared and logged"), HttpStatus.CREATED);
+    }
+
+
+    //endpoint to raise an issue as store manager
+    @PostMapping("/issue")
+    public ResponseEntity<APIResponse<IssueDTO>> createIssue(@RequestBody IssueDTO issueDTO)
+    {
+        IssueDTO response = issueService.createIssue(issueDTO, Roles.WAREHOUSEOPERATOR);
+
+     return ResponseEntity.status(HttpStatus.CREATED).body(APIResponse.success("201",response,"ISSUE_CREATED_SUCCESSFULLY"));
     }
 
 }
