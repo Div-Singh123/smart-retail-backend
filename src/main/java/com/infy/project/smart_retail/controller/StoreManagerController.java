@@ -164,7 +164,7 @@ public class StoreManagerController {
     @PostMapping("/issue")
     public ResponseEntity<APIResponse<IssueDTO>> createIssue(@RequestBody IssueDTO issueDTO)
     {
-        IssueDTO response = issueService.createIssue(issueDTO, Roles.WAREHOUSEOPERATOR);
+        IssueDTO response = issueService.createIssue(issueDTO, Roles.STOREMANAGER);
 
      return ResponseEntity.status(HttpStatus.CREATED).body(APIResponse.success("201",response,"ISSUE_CREATED_SUCCESSFULLY"));
     }

@@ -7,6 +7,8 @@ import com.infy.project.smart_retail.entity.Role;
 import com.infy.project.smart_retail.service.AdminServiceImpl;
 import com.infy.project.smart_retail.service.StoreService;
 import com.infy.project.smart_retail.service.WareHouseServiceImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,7 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:4200")
 public class AdminController {
 
+    private static final Logger logger = LoggerFactory.getLogger(StoreManagerController.class);
     @Autowired
     private AdminServiceImpl roleRequestServiceImpl;
 

@@ -38,12 +38,12 @@ public class IssueController {
 
    @PutMapping("/update/{issueId}/{status}")
     public ResponseEntity<APIResponse> updateStatus(@PathVariable Integer issueId,
-           @Validated @PathVariable IssueStatuses statuses
+           @Validated @PathVariable("status") IssueStatuses status
            ) throws IssueException
    {
        logger.info("update issue status");
 
-       this.issueService.updateIssueById(issueId,statuses);
+       this.issueService.updateIssueById(issueId,status);
 
        return  new ResponseEntity<>(APIResponse.successMessage("ISSUE_STATUS_UPDATED_SUCCESS"," issue status updated"),HttpStatus.OK);
 

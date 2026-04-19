@@ -70,4 +70,8 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return false;
     }
+
+    public String getUserName() {
+        return this.userName;
+    }
 }

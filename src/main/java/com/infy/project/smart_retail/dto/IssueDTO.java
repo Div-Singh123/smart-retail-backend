@@ -21,15 +21,12 @@ public class IssueDTO {
     @NotBlank(message = "")
     private String description;
 
-    @NotBlank(message = "")
-    private String reporter;
 
     @NotNull(message = "")
     private Severities severity;
 
-    @NotNull(message = "")
-    private IssueStatuses status;
-    private LocalDate date;
+
+
 
 
 }

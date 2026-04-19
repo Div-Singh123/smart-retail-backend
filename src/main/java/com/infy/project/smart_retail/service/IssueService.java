@@ -65,17 +65,19 @@ public class IssueService {
       String userName = auth.getName();
 
 
+
       //String roleStr=auth.getAuthorities().stream().findFirst().orElseThrow(()->new IssueException("role not found","role not found",HttpStatus.UNAUTHORIZED))
       //        .getAuthority().replace("ROLE_","");
 
-      User user = userRepository.findUserByEmail(userName).orElseThrow(()->new IssueException("User not found","User not found",HttpStatus.NOT_FOUND));
+      User user = userRepository.findById(Integer.parseInt(userName))
+              .orElseThrow(()->new IssueException("User not found","User not found",HttpStatus.NOT_FOUND));
 
       //Roles currentRole = Roles.valueOf(roleStr);
 
       Issue issue = modelMapper.map(issueDTO,Issue.class);
 
-
-
+System.out.println("username"+user.getUsername());
+issue.setReporter(user.getUserName());
       issue.setStatus(IssueStatuses.OPEN);
       issue.setDate(LocalDate.now());
       issue.setUser(user);

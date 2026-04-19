@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers("/users/login", "/users/register").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/issue/**").hasRole("ADMIN")
+
                         .requestMatchers("/storemanager/**").hasRole("STOREMANAGER")
                         .requestMatchers("/warehouseoperator/**").hasRole("WAREHOUSEOPERATOR")
                         .anyRequest().authenticated()
