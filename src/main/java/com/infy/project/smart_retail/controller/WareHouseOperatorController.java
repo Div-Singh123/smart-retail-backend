@@ -2,11 +2,13 @@ package com.infy.project.smart_retail.controller;
 
 import com.infy.project.smart_retail.dto.APIResponse;
 import com.infy.project.smart_retail.dto.IssueDTO;
+import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO3;
 import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
 import com.infy.project.smart_retail.enums.Roles;
 import com.infy.project.smart_retail.exception.UserException;
 import com.infy.project.smart_retail.exception.WareHouseException;
 import com.infy.project.smart_retail.service.IssueService;
+import com.infy.project.smart_retail.service.ReorderRequestService;
 import com.infy.project.smart_retail.service.WareHouseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,10 +32,12 @@ public class WareHouseOperatorController {
 
     private final WareHouseService wareHouseService;
     private final IssueService issueService;
+    private final ReorderRequestService reorderRequestService;
 
-    public WareHouseOperatorController(WareHouseService wareHouseService,IssueService issueService) {
+    public WareHouseOperatorController(WareHouseService wareHouseService, IssueService issueService, ReorderRequestService reorderRequestService) {
         this.wareHouseService = wareHouseService;
         this.issueService=issueService;
+        this.reorderRequestService = reorderRequestService;
     }
 
     // Check authentication
@@ -87,6 +91,15 @@ public class WareHouseOperatorController {
 
         return new ResponseEntity<>("WareHouse deleted", HttpStatus.OK);
     }
+
+    //get reorderrequests as a warehouse operator
+    @GetMapping("/reorder")
+    public ResponseEntity<APIResponse<List<ReorderRequestDTO3>>> getReorderRequests(){
+        List<ReorderRequestDTO3> list = this.reorderRequestService.getReorderRequestsForWareHouse();
+        return ResponseEntity.status(HttpStatus.OK).body(APIResponse.success("REORDER_REQUESTS_RETRIEVAL_SUCCESS", list));
+    }
+
+    //update reorder request status
 
     //raise issue as warehouse operator
     @PostMapping("/issue")

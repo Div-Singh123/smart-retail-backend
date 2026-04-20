@@ -1,10 +1,12 @@
 package com.infy.project.smart_retail.service;
 
+import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
 import com.infy.project.smart_retail.entity.Product;
 import com.infy.project.smart_retail.entity.warehouseentity.WareHouseInventory;
 import com.infy.project.smart_retail.exception.InventoryException;
 import com.infy.project.smart_retail.exception.WareHouseException;
 import com.infy.project.smart_retail.repository.WareHouseInventoryRepository;
+import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -19,9 +21,11 @@ public class WareHouseInventoryServiceImpl implements WareHouseInventoryService 
     private static final Logger logger = LoggerFactory.getLogger(WareHouseInventoryServiceImpl.class);
 
     private final WareHouseInventoryRepository inventoryRepository;
+    private final ModelMapper modelMapper;
 
-    public WareHouseInventoryServiceImpl(WareHouseInventoryRepository inventoryRepository) {
+    public WareHouseInventoryServiceImpl(WareHouseInventoryRepository inventoryRepository, ModelMapper modelMapper) {
         this.inventoryRepository = inventoryRepository;
+        this.modelMapper = modelMapper;
     }
 
     //Check product availability (same exception style as StoreService)
@@ -69,5 +73,10 @@ public class WareHouseInventoryServiceImpl implements WareHouseInventoryService 
         logger.info("Fetched {} products for warehouse {}", productList.size(), wareHouseId);
 
         return productList;
+    }
+
+    public List<WareHouseDTO> getWareHousesForProduct(Product product){
+        List<WareHouseInventory> wareHouseInventoriesList = this.inventoryRepository.findByProduct_ProductId(product.getProductId());
+        return wareHouseInventoriesList.stream().map(w -> this.modelMapper.map(w.getWareHouse(), WareHouseDTO.class)).toList();
     }
 }

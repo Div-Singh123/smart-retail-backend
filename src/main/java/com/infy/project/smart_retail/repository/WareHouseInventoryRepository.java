@@ -15,4 +15,7 @@ public interface WareHouseInventoryRepository extends JpaRepository<WareHouseInv
 
     // Get all products available in a warehouse
     List<WareHouseInventory> findByWareHouse_WareHouseId(Integer wareHouseId);
+
+    // Get all warehouses providing a particular product
+    List<WareHouseInventory> findByProduct_ProductId(Integer productId);
 }
