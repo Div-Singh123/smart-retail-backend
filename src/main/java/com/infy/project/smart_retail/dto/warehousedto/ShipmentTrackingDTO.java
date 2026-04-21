@@ -32,7 +32,6 @@ public class ShipmentTrackingDTO {
     @Positive(message = "Request ID must be a positive number")
     private Integer requestId;
 
-    // Nullable, but if present should not be in the future
-    @PastOrPresent(message = "Delivery date cannot be in the future")
+    //System-managed field (DO NOT validate / DO NOT trust user input)
     private LocalDate deliveryDate;
 }

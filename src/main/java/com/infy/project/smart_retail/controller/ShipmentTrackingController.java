@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +31,9 @@ public class ShipmentTrackingController {
     }
 
     //Create Shipment
+
     @PostMapping
+    @PreAuthorize("hasRole('WAREHOUSEOPERATOR')")
     public ResponseEntity<APIResponse> createShipment(
             @Validated @RequestBody ShipmentTrackingDTO dto)
             throws ShipmentTrackingException {
@@ -47,6 +50,7 @@ public class ShipmentTrackingController {
 
     // Update Shipment
     @PutMapping("/{shipmentId}")
+    @PreAuthorize("hasRole('WAREHOUSEOPERATOR')")
     public ResponseEntity<APIResponse> updateShipment(
             @PathVariable Integer shipmentId,
             @Validated @RequestBody ShipmentTrackingDTO dto)

@@ -4,6 +4,7 @@ import com.infy.project.smart_retail.dto.APIResponse;
 import com.infy.project.smart_retail.dto.IssueDTO;
 import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO3;
 import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
+import com.infy.project.smart_retail.enums.ReorderRequestStatus;
 import com.infy.project.smart_retail.enums.Roles;
 import com.infy.project.smart_retail.exception.UserException;
 import com.infy.project.smart_retail.exception.WareHouseException;
@@ -100,6 +101,19 @@ public class WareHouseOperatorController {
     }
 
     //update reorder request status
+    @PutMapping("/reorder/{id}/status")
+    public ResponseEntity<APIResponse> updateReorderStatus(
+            @PathVariable Integer id,
+            @RequestParam ReorderRequestStatus status){
+
+        this.reorderRequestService.setStatusForReorderRequest(id, status);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(APIResponse.successMessage(
+                        "REORDER_STATUS_UPDATED",
+                        "Reorder request status updated successfully"
+                ));
+    }
 
     //raise issue as warehouse operator
     @PostMapping("/issue")

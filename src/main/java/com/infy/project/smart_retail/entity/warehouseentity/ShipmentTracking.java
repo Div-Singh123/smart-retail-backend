@@ -1,5 +1,6 @@
 package com.infy.project.smart_retail.entity.warehouseentity;
 
+import com.infy.project.smart_retail.entity.ReorderRequest;
 import com.infy.project.smart_retail.enums.ShipmentStatus;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -28,8 +29,11 @@ public class ShipmentTracking {
     private ShipmentStatus status;
 
     // FK to reorderRequest
-    @Column(name = "request_id", nullable = false)
-    private Integer requestId;
+    @OneToOne
+    @JoinColumn(name = "request_id", nullable = false)
+    private ReorderRequest reorderRequest;
 
     private LocalDate deliveryDate; // nullable
+
+
 }
