@@ -37,9 +37,10 @@ public class SecurityConfig {
                         .requestMatchers("/users/login", "/users/register").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/issue/**").hasRole("ADMIN")
-
                         .requestMatchers("/storemanager/**").hasRole("STOREMANAGER")
+                        .requestMatchers("/store/**").hasRole("STOREMANAGER")
                         .requestMatchers("/warehouseoperator/**").hasRole("WAREHOUSEOPERATOR")
+                        .requestMatchers("/warehouse/**").hasRole("WAREHOUSEOPERATOR")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
