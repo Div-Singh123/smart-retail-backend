@@ -10,7 +10,7 @@ USE smart_retail;
 -- =========================
 CREATE TABLE user (
     user_id INT NOT NULL AUTO_INCREMENT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at DATE DEFAULT (CURRENT_DATE),
     email VARCHAR(255) NOT NULL,
     password VARCHAR(255) NOT NULL,
     phone VARCHAR(255) NOT NULL,
@@ -118,7 +118,7 @@ CREATE TABLE store_log (
     quantity INT NOT NULL,
     product_id INT,
     sensor_id INT,
-    entry_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    entry_date DATE DEFAULT (CURRENT_DATE),
     PRIMARY KEY (log_id),
 
     CONSTRAINT fk_store_log_product FOREIGN KEY (product_id)
@@ -130,8 +130,6 @@ CREATE TABLE store_log (
         ON DELETE SET NULL
         ON UPDATE CASCADE
 );
-
-
 
 -- =========================
 -- Table: warehouse
@@ -170,6 +168,35 @@ CREATE TABLE ware_house_inventory (
     CONSTRAINT fk_inventory_warehouse FOREIGN KEY (ware_house_id)
         REFERENCES warehouse(ware_house_id)
         ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- =========================
+-- Table: reorderRequest
+-- =========================
+CREATE TABLE reorder_request (
+    reorder_request_id INT NOT NULL AUTO_INCREMENT,
+    quantity INT NOT NULL,
+    product_id INT,
+    store_id INT,
+    ware_house_id INT,
+    reorder_request_urgency ENUM('LOW','MEDIUM','HIGH') NOT NULL,
+    reorder_request_status ENUM('PENDING','ACCEPTED','REJECTED') NOT NULL,
+    issued_date DATE DEFAULT (CURRENT_DATE),
+    estimated_delivery_date DATE NOT NULL,
+    PRIMARY KEY (reorder_request_id),
+
+    CONSTRAINT fk_reorder_request_product FOREIGN KEY (product_id)
+        REFERENCES product(product_id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_reorder_request_store FOREIGN KEY (store_id)
+        REFERENCES store(store_id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_reorder_request_warehouse FOREIGN KEY (ware_house_id)
+        REFERENCES warehouse(ware_house_id)
+        ON DELETE SET NULL
         ON UPDATE CASCADE
 );
 
@@ -232,7 +259,7 @@ VALUES
 ('Biscuits', 'Snacks', 30);
 
 -- =========================
--- SENSORS (Product + Expiry stored here)
+-- SENSORS
 -- =========================
 INSERT INTO sensor (sensor_status, quantity, capacity, product_id, product_expiry_date)
 VALUES
@@ -243,7 +270,7 @@ VALUES
 ('ONLINE', 100, 100, 5, '2026-03-16');
 
 -- =========================
--- SHELVES (Mapping sensor → store)
+-- SHELVES
 -- =========================
 INSERT INTO shelf (
     aisle_number,
@@ -256,6 +283,19 @@ VALUES
 (1, 'Middle-B', 2, 1),
 (2, 'Bottom-C', 3, 2),
 (3, 'Top-D', 4, 2);
+
+-- =========================
+-- STORE_LOG
+-- =========================
+INSERT INTO store_log (
+    log_type,
+    quantity,
+    product_id,
+    sensor_id
+)
+VALUES
+('SALES', '50', 1, 1),
+('SALES', '50', 2, 2);
 
 -- =========================
 -- ROLES
@@ -300,3 +340,18 @@ VALUES
 (2, 2),
 (3, 2),
 (4, 2);
+-- =========================
+-- REORDER_REQUEST
+-- =========================
+INSERT INTO reorder_request (
+    quantity,
+    product_id,
+    store_id,
+    ware_house_id,
+    reorder_request_urgency,
+    estimated_delivery_date
+)
+VALUES
+(150, 1, 1, 1, 'LOW', '2026-05-02'),
+(200, 1, 2, 1, 'MEDIUM', '2026-05-02'),
+(100, 4, 2, 2, 'HIGH', '2026-05-03');
