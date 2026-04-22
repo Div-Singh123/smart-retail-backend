@@ -11,7 +11,7 @@ import java.util.Optional;
 @Repository
 public interface ShipmentTrackingRepository extends JpaRepository<ShipmentTracking, Integer> {
 
-    Optional<ShipmentTracking> findByRequestId(Integer requestId);
+    Optional<ShipmentTracking> findByReorderRequest_ReorderRequestId(Integer requestId);
 
     List<ShipmentTracking> findByStatus(ShipmentStatus status);
 }

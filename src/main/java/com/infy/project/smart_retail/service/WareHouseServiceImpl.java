@@ -51,7 +51,7 @@ public class WareHouseServiceImpl implements WareHouseService {
                 () -> new UserException("error.user.not_found", "USER_NOT_FOUND", HttpStatus.NOT_FOUND));
 
         Optional<Role> optional = this.roleRepository
-                .findRoleByUser_UserIdAndRole(userId, Roles.STOREMANAGER);
+                .findRoleByUser_UserIdAndRole(userId, Roles.WAREHOUSEOPERATOR);
 
         // Role validation
         if (optional.isPresent()) {

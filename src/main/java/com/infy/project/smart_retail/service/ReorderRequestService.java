@@ -97,12 +97,63 @@ public class ReorderRequestService {
     }
 
     // a warehouse operator accepts or rejects a reorder request
-    public void setStatusForReorderRequest(Integer reorderRequestId, ReorderRequestStatus reorderRequestStatus){
-        Optional<ReorderRequest> optional = this.reorderRequestRepository.findById(reorderRequestId);
-        if(reorderRequestStatus.equals(ReorderRequestStatus.PENDING))
-            throw new ReorderRequestException("error.reorderrequest.invalid_operation", "REORDER_REQUEST_INVALID_OPERATION", HttpStatus.BAD_REQUEST);
-        ReorderRequest reorderRequest = optional.orElseThrow(() -> new ReorderRequestException("error.reorderrequest.not_found", "REORDER_REQUEST_NOT_FOUND", HttpStatus.NOT_FOUND));
-        reorderRequest.setReorderRequestStatus(reorderRequestStatus);
-    }
+    public void setStatusForReorderRequest(Integer reorderRequestId, ReorderRequestStatus status){
+
+
+            //  Cannot set back to pending
+            if(status == ReorderRequestStatus.PENDING){
+                throw new ReorderRequestException(
+                        "error.reorderrequest.invalid_operation",
+                        "REORDER_REQUEST_INVALID_OPERATION",
+                        HttpStatus.BAD_REQUEST
+                );
+            }
+
+            // Fetch request
+            ReorderRequest request = reorderRequestRepository.findById(reorderRequestId)
+                    .orElseThrow(() -> new ReorderRequestException(
+                            "error.reorderrequest.not_found",
+                            "REORDER_REQUEST_NOT_FOUND",
+                            HttpStatus.NOT_FOUND
+                    ));
+
+            // Prevent re-processing
+            if(request.getReorderRequestStatus() != ReorderRequestStatus.PENDING){
+                throw new ReorderRequestException(
+                        "error.reorderrequest.already_processed",
+                        "REORDER_REQUEST_ALREADY_PROCESSED",
+                        HttpStatus.BAD_REQUEST
+                );
+            }
+
+            //  ACCEPT CASE → check stock
+            if(status == ReorderRequestStatus.ACCEPTED){
+
+                boolean exists = wareHouseInventoryRepository
+                        .existsByProduct_ProductIdAndWareHouse_WareHouseId(
+                                request.getProduct().getProductId(),
+                                request.getWareHouse().getWareHouseId()
+                        );
+
+                if(!exists){
+                    throw new ReorderRequestException(
+                            "error.reorderrequest.stock_not_available",
+                            "STOCK_NOT_AVAILABLE",
+                            HttpStatus.BAD_REQUEST
+                    );
+                }
+
+                request.setReorderRequestStatus(ReorderRequestStatus.ACCEPTED);
+            }
+
+            // REJECT CASE
+            else if(status == ReorderRequestStatus.REJECTED){
+                request.setReorderRequestStatus(ReorderRequestStatus.REJECTED);
+            }
+
+            // Save
+            reorderRequestRepository.save(request);
+        }
+
 
 }

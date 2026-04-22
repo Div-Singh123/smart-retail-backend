@@ -2,9 +2,12 @@ package com.infy.project.smart_retail.service;
 
 
 import com.infy.project.smart_retail.dto.warehousedto.ShipmentTrackingDTO;
+import com.infy.project.smart_retail.entity.ReorderRequest;
 import com.infy.project.smart_retail.entity.warehouseentity.ShipmentTracking;
+import com.infy.project.smart_retail.enums.ReorderRequestStatus;
 import com.infy.project.smart_retail.enums.ShipmentStatus;
 import com.infy.project.smart_retail.exception.ShipmentTrackingException;
+import com.infy.project.smart_retail.repository.ReorderRequestRepository;
 import com.infy.project.smart_retail.repository.ShipmentTrackingRepository;
 import com.infy.project.smart_retail.utility.Extractor;
 import org.modelmapper.ModelMapper;
@@ -26,23 +29,43 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
     private final ShipmentTrackingRepository shipmentRepository;
     private final ModelMapper modelMapper;
     private final Extractor extractor;
+    private final ReorderRequestRepository reorderRequestRepository;
 
     public ShipmentTrackingServiceImpl(ShipmentTrackingRepository shipmentRepository,
                                        ModelMapper modelMapper,
-                                       Extractor extractor) {
+                                       Extractor extractor, ReorderRequestRepository reorderRequestRepository) {
         this.shipmentRepository = shipmentRepository;
         this.modelMapper = modelMapper;
         this.extractor = extractor;
+        this.reorderRequestRepository = reorderRequestRepository;
     }
 
     @Override
     public ShipmentTrackingDTO createShipment(ShipmentTrackingDTO dto)
             throws ShipmentTrackingException {
 
-        Optional<ShipmentTracking> optional =
-                this.shipmentRepository.findByRequestId(dto.getRequestId());
+        //  check reorder exists
+        ReorderRequest request = reorderRequestRepository.findById(dto.getRequestId())
+                .orElseThrow(() -> new ShipmentTrackingException(
+                        "error.reorder.not_found",
+                        "REORDER_NOT_FOUND",
+                        HttpStatus.NOT_FOUND
+                ));
 
-        if (optional.isPresent()) {
+        // ONLY ACCEPTED allowed
+        if(request.getReorderRequestStatus() != ReorderRequestStatus.ACCEPTED){
+            throw new ShipmentTrackingException(
+                    "error.shipment.invalid",
+                    "SHIPMENT_ALLOWED_ONLY_FOR_ACCEPTED_REQUEST",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        //  prevent duplicate shipment
+        Optional<ShipmentTracking> optional =
+                shipmentRepository.findByReorderRequest_ReorderRequestId(dto.getRequestId());
+
+        if(optional.isPresent()){
             throw new ShipmentTrackingException(
                     "error.shipment.already_exists",
                     "SHIPMENT_ALREADY_EXISTS",
@@ -50,16 +73,24 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
             );
         }
 
-        ShipmentTracking shipment = modelMapper.map(dto, ShipmentTracking.class);
+        ShipmentTracking shipment = new ShipmentTracking();
 
-        if (shipment.getStatus() == null) {
-            shipment.setStatus(ShipmentStatus.PACKED);
+        shipment.setCarrierName(dto.getCarrierName());
+        shipment.setEstimatedDeliveryDate(dto.getEstimatedDeliveryDate());
+        shipment.setEstimatedDeliveryTime(dto.getEstimatedDeliveryTime());
+        shipment.setStatus(dto.getStatus());
+        shipment.setReorderRequest(request);
+
+        if(shipment.getStatus() == ShipmentStatus.DELIVERED){
+            shipment.setDeliveryDate(LocalDate.now());
         }
 
-        shipment = this.shipmentRepository.save(shipment);
-        logger.info(shipment.toString());
+        shipment = shipmentRepository.save(shipment);
 
-        return modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        ShipmentTrackingDTO response = modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        response.setRequestId(shipment.getReorderRequest().getReorderRequestId());
+        return response;
+
     }
 
     @Override
@@ -77,6 +108,15 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
                 )
         );
 
+      // stop illegal updates
+        if(shipment.getStatus() == ShipmentStatus.DELIVERED){
+            throw new ShipmentTrackingException(
+                    "error.shipment.already_delivered",
+                    "SHIPMENT_ALREADY_DELIVERED",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
         shipment.setCarrierName(dto.getCarrierName());
         shipment.setEstimatedDeliveryDate(dto.getEstimatedDeliveryDate());
         shipment.setEstimatedDeliveryTime(dto.getEstimatedDeliveryTime());
@@ -88,7 +128,9 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
 
         shipment = this.shipmentRepository.save(shipment);
 
-        return modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        ShipmentTrackingDTO response = modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        response.setRequestId(shipment.getReorderRequest().getReorderRequestId());
+        return response;
     }
 
     @Override
@@ -106,7 +148,9 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
                 )
         );
 
-        return modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        ShipmentTrackingDTO response = modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        response.setRequestId(shipment.getReorderRequest().getReorderRequestId());
+        return response;
     }
 
     @Override
@@ -114,7 +158,7 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
             throws ShipmentTrackingException {
 
         Optional<ShipmentTracking> optional =
-                this.shipmentRepository.findByRequestId(requestId);
+                this.shipmentRepository.findByReorderRequest_ReorderRequestId(requestId);
 
         ShipmentTracking shipment = optional.orElseThrow(
                 () -> new ShipmentTrackingException(
@@ -124,7 +168,9 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
                 )
         );
 
-        return modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        ShipmentTrackingDTO response = modelMapper.map(shipment, ShipmentTrackingDTO.class);
+        response.setRequestId(shipment.getReorderRequest().getReorderRequestId());
+        return response;
     }
 
     @Override
@@ -134,7 +180,9 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
         List<ShipmentTrackingDTO> dtoList = new ArrayList<>();
 
         for (ShipmentTracking shipment : shipments) {
-            dtoList.add(modelMapper.map(shipment, ShipmentTrackingDTO.class));
+            ShipmentTrackingDTO dto = modelMapper.map(shipment, ShipmentTrackingDTO.class);
+            dto.setRequestId(shipment.getReorderRequest().getReorderRequestId());
+            dtoList.add(dto);
         }
 
         return dtoList;
@@ -149,7 +197,9 @@ public class ShipmentTrackingServiceImpl implements ShipmentTrackingService {
         List<ShipmentTrackingDTO> dtoList = new ArrayList<>();
 
         for (ShipmentTracking shipment : shipments) {
-            dtoList.add(modelMapper.map(shipment, ShipmentTrackingDTO.class));
+            ShipmentTrackingDTO dto = modelMapper.map(shipment, ShipmentTrackingDTO.class);
+            dto.setRequestId(shipment.getReorderRequest().getReorderRequestId());
+            dtoList.add(dto);
         }
 
         return dtoList;
