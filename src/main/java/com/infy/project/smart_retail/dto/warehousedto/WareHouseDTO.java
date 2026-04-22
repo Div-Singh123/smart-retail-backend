@@ -13,20 +13,20 @@ public class WareHouseDTO {
 
     private Integer wareHouseId;
 
-    @NotBlank(message = "Warehouse name is required")
+    @NotBlank(message = "{warehouse.name.blank}")
     private String warehouseName;
 
-    @NotBlank(message = "Please provide a valid location")
+    @NotBlank(message = "{warehouse.location.blank}")
     private String location;
 
 
-    @NotNull(message = "Please provide a valid storage capacity")
+    @NotNull(message = "{warehouse.storageCapacity.null}")
     private Integer storageCapacity;
 
-    @NotNull(message = "Please provide a valid userId")
+    @NotNull(message = "{warehouse.userId.null}")
     private Integer userId;
 
-    @NotNull(message = "Inventory list cannot be null")
+    @NotNull(message = "{warehouse.inventoryList.null}")
     @Valid
     private List<WareHouseInventoryDTO> inventoryList;
 

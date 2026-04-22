@@ -14,22 +14,22 @@ public class ShipmentTrackingDTO {
 
     private Integer shipmentId;
 
-    @NotBlank(message = "Carrier name is required")
-    @Size(max = 255, message = "Carrier name must not exceed 255 characters")
+    @NotBlank(message = "{shipment.carrierName.blank}")
+    @Size(max = 255, message = "{shipment.carrierName.size}")
     private String carrierName;
 
-    @NotNull(message = "Estimated delivery date is required")
-    @FutureOrPresent(message = "Estimated delivery date cannot be in the past")
+    @NotNull(message = "{shipment.estimatedDeliveryDate.null}")
+    @FutureOrPresent(message = "{shipment.estimatedDeliveryDate.past}")
     private LocalDate estimatedDeliveryDate;
 
-    @NotNull(message = "Estimated delivery time is required")
+    @NotNull(message = "{shipment.estimatedDeliveryTime.null}")
     private LocalTime estimatedDeliveryTime;
 
-    @NotNull(message = "Shipment status is required")
+    @NotNull(message = "{shipment.status.null}")
     private ShipmentStatus status;
 
-    @NotNull(message = "Request ID is required")
-    @Positive(message = "Request ID must be a positive number")
+    @NotNull(message = "{shipment.requestId.null}")
+    @Positive(message = "{shipment.requestId.positive}")
     private Integer requestId;
 
     //System-managed field (DO NOT validate / DO NOT trust user input)

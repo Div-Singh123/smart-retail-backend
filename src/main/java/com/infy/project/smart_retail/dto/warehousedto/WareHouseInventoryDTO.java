@@ -9,7 +9,7 @@ public class WareHouseInventoryDTO {
 
     private Integer wareHouseInventoryId;
 
-    @NotNull(message = "Product ID is required")
+    @NotNull(message = "{warehouseInventory.productId.null}")
     private Integer productId;
 
 
