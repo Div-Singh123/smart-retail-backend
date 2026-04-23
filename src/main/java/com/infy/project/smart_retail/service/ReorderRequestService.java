@@ -1,27 +1,27 @@
 package com.infy.project.smart_retail.service;
 
-import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO;
-import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO2;
-import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO3;
+import com.infy.project.smart_retail.dto.reorderrequestdto.*;
+import com.infy.project.smart_retail.dto.storedto.ShelfDTO;
+import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
 import com.infy.project.smart_retail.entity.Product;
 import com.infy.project.smart_retail.entity.ReorderRequest;
 import com.infy.project.smart_retail.entity.storeentity.Store;
 import com.infy.project.smart_retail.entity.warehouseentity.WareHouse;
 import com.infy.project.smart_retail.enums.ReorderRequestStatus;
+import com.infy.project.smart_retail.enums.ReorderRequestUrgencies;
+import com.infy.project.smart_retail.enums.StockAlertType;
 import com.infy.project.smart_retail.exception.ProductException;
 import com.infy.project.smart_retail.exception.ReorderRequestException;
 import com.infy.project.smart_retail.exception.StoreException;
 import com.infy.project.smart_retail.exception.WareHouseException;
 import com.infy.project.smart_retail.repository.*;
 import com.infy.project.smart_retail.utility.Extractor;
-import jakarta.persistence.EntityManager;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class ReorderRequestService {
@@ -32,8 +32,10 @@ public class ReorderRequestService {
     private final StoreRepository storeRepository;
     private final ModelMapper modelMapper;
     private final Extractor extractor;
+    private final StoreService storeService;
+    private final WareHouseInventoryService wareHouseInventoryService;
 
-    public ReorderRequestService(WareHouseInventoryRepository wareHouseInventoryRepository, ReorderRequestRepository reorderRequestRepository, ModelMapper modelMapper, EntityManager entityManager, ProductRepository productRepository, WareHouseRepository wareHouseRepository, StoreRepository storeRepository, Extractor extractor) {
+    public ReorderRequestService(WareHouseInventoryRepository wareHouseInventoryRepository, ReorderRequestRepository reorderRequestRepository, ModelMapper modelMapper,ProductRepository productRepository, WareHouseRepository wareHouseRepository, StoreRepository storeRepository, Extractor extractor, StoreService storeService, WareHouseInventoryService wareHouseInventoryService) {
         this.wareHouseInventoryRepository = wareHouseInventoryRepository;
         this.reorderRequestRepository = reorderRequestRepository;
         this.modelMapper = modelMapper;
@@ -41,10 +43,12 @@ public class ReorderRequestService {
         this.wareHouseRepository = wareHouseRepository;
         this.storeRepository = storeRepository;
         this.extractor = extractor;
+        this.storeService = storeService;
+        this.wareHouseInventoryService = wareHouseInventoryService;
     }
 
     //apply a request for a given product, by a store, for a selected warehouse
-    public void applyReorderRequest(ReorderRequestDTO dto){
+    public void applyReorderRequest(ReorderRequestCreateDTO dto){
         ReorderRequest reorderRequest = this.modelMapper.map(dto, ReorderRequest.class);
         Optional<WareHouse> wareHouseOptional= this.wareHouseRepository.findById(Long.valueOf(dto.getWareHouseId()));
         WareHouse wareHouse = wareHouseOptional.orElseThrow(() -> new WareHouseException("error.wareHouse.not_found", "WAREHOUSE_NOT_FOUND", HttpStatus.NOT_FOUND));
@@ -62,12 +66,12 @@ public class ReorderRequestService {
     }
 
     //get all the reorderRequests for a particular store
-    public List<ReorderRequestDTO2> getReorderRequestsForStore(){
+    public List<ReorderRequestStoreViewDTO> getReorderRequestsForStore(){
         Integer userId = this.extractor.getUserId();
         Optional<Store> storeOptional= this.storeRepository.findStoreByUserId(userId);
         Store store = storeOptional.orElseThrow(() -> new StoreException("error.store.not_found", "STORE_NOT_FOUND", HttpStatus.NOT_FOUND));
         List<ReorderRequest> reorderRequests = this.reorderRequestRepository.findReorderRequestByStore_StoreId(store.getStoreId());
-        return reorderRequests.stream().map(r -> ReorderRequestDTO2
+        return reorderRequests.stream().map(r -> ReorderRequestStoreViewDTO
                 .builder()
                 .reorderRequestId(r.getReorderRequestId())
                 .quantity(r.getQuantity())
@@ -79,12 +83,12 @@ public class ReorderRequestService {
                 .wareHouseName(r.getWareHouse().getWarehouseName()).build()).toList();
     }
     //get all the reorderRequests for a particular warehouse
-    public List<ReorderRequestDTO3> getReorderRequestsForWareHouse(){
+    public List<ReorderRequestWarehouseViewDTO> getReorderRequestsForWareHouse(){
         Integer userId = this.extractor.getUserId();
         Optional<WareHouse> wareHouseOptional = this.wareHouseRepository.findWareHouseByUserId(userId);
         WareHouse wareHouse = wareHouseOptional.orElseThrow(() -> new WareHouseException("error.warehouse.not_found", "WARE_HOUSE_NOT_FOUND", HttpStatus.NOT_FOUND));
         List<ReorderRequest> reorderRequests = this.reorderRequestRepository.findReorderRequestByWareHouse_WareHouseId(wareHouse.getWareHouseId());
-        return reorderRequests.stream().map(r -> ReorderRequestDTO3
+        return reorderRequests.stream().map(r -> ReorderRequestWarehouseViewDTO
                 .builder()
                 .reorderRequestId(r.getReorderRequestId())
                 .quantity(r.getQuantity())
@@ -155,5 +159,74 @@ public class ReorderRequestService {
             reorderRequestRepository.save(request);
         }
 
+    public List<ReorderRequestFormDTO> getAutoSuggestedReorders(){
+        // look for products that are expiring, low in stock
+        // find common ones
+        // for each product find the maxQuantity, and the warehouses that provide it
+        Optional<Store> optional = this.storeRepository.findStoreByUserId(this.extractor.getUserId());
+        Store store = optional.orElseThrow(() -> new StoreException("error.store.not_found", "STORE_NOT_FOUND", HttpStatus.NOT_FOUND));
+        List<ShelfDTO> lowStockList = this.storeService.getLowInventoryList(store.getStoreId(), 20); //hardcoded for now get from db later
+        List<ShelfDTO> expiringStockList = this.storeService.getExpiringInventoryList(store.getStoreId(),7); //same get from db later
+        // map with shelfId as key, ReorderRequestFormDTO as value, if value is not null then both
+        Map<Integer, ReorderRequestFormDTO> map = new HashMap<>();
 
+        //process the low stock
+        for(ShelfDTO shelfDTO : lowStockList){
+            ReorderRequestFormDTO reorderRequestFormDTO = new ReorderRequestFormDTO();
+            reorderRequestFormDTO.setStoreId(store.getStoreId());
+            reorderRequestFormDTO.setProductId(shelfDTO.getSensorDTO().getProductDTO().getProductId());
+            reorderRequestFormDTO.setProductName(shelfDTO.getSensorDTO().getProductDTO().getProductName());
+            Integer productId = shelfDTO.getSensorDTO().getProductDTO().getProductId();
+            List<WareHouseDTO> wareHouseDTOList = this.wareHouseInventoryService.getWareHousesForProduct(productId);
+            List<WarehouseSummaryDTO> warehouseSummaryDTOList = wareHouseDTOList.stream().map(w -> WarehouseSummaryDTO
+                    .builder()
+                    .warehouseId(w.getWareHouseId())
+                    .warehouseName(w.getWarehouseName())
+                    .location(w.getLocation())
+                    .build()
+            ).toList();
+            reorderRequestFormDTO.setWarehouseOptions(warehouseSummaryDTOList);
+            reorderRequestFormDTO.setMaxQuantity(shelfDTO.getSensorDTO().getCapacity());
+            reorderRequestFormDTO.setQuantity(shelfDTO.getSensorDTO().getCapacity() - shelfDTO.getSensorDTO().getQuantity());
+            reorderRequestFormDTO.setStockAlertType(StockAlertType.LOW);
+            reorderRequestFormDTO.setReorderRequestUrgency(ReorderRequestUrgencies.MEDIUM);
+            reorderRequestFormDTO.setEstimatedDeliveryDate(LocalDate.now().plusDays(3));
+            map.put(shelfDTO.getShelfId(), reorderRequestFormDTO);
+        }
+
+        //process the expired ones
+        for(ShelfDTO shelfDTO : expiringStockList){
+            ReorderRequestFormDTO reorderRequestFormDTO;
+            if(map.containsKey(shelfDTO.getShelfId())){
+                //both expiring and low
+                reorderRequestFormDTO = map.get(shelfDTO.getShelfId());
+                reorderRequestFormDTO.setQuantity(shelfDTO.getSensorDTO().getCapacity());
+                reorderRequestFormDTO.setStockAlertType(StockAlertType.LOW_AND_EXPIRING);
+                map.replace(shelfDTO.getShelfId(), reorderRequestFormDTO);
+            }
+            else{
+                reorderRequestFormDTO = new ReorderRequestFormDTO();
+                reorderRequestFormDTO.setStoreId(store.getStoreId());
+                reorderRequestFormDTO.setProductId(shelfDTO.getSensorDTO().getProductDTO().getProductId());
+                reorderRequestFormDTO.setProductName(shelfDTO.getSensorDTO().getProductDTO().getProductName());
+                Integer productId = shelfDTO.getSensorDTO().getProductDTO().getProductId();
+                List<WareHouseDTO> wareHouseDTOList = this.wareHouseInventoryService.getWareHousesForProduct(productId);
+                List<WarehouseSummaryDTO> warehouseSummaryDTOList = wareHouseDTOList.stream().map(w -> WarehouseSummaryDTO
+                        .builder()
+                        .warehouseId(w.getWareHouseId())
+                        .warehouseName(w.getWarehouseName())
+                        .location(w.getLocation())
+                        .build()
+                ).toList();
+                reorderRequestFormDTO.setWarehouseOptions(warehouseSummaryDTOList);
+                reorderRequestFormDTO.setMaxQuantity(shelfDTO.getSensorDTO().getCapacity());
+                reorderRequestFormDTO.setQuantity(shelfDTO.getSensorDTO().getCapacity());
+                reorderRequestFormDTO.setStockAlertType(StockAlertType.EXPIRING);
+                reorderRequestFormDTO.setReorderRequestUrgency(ReorderRequestUrgencies.MEDIUM);
+                reorderRequestFormDTO.setEstimatedDeliveryDate(LocalDate.now().plusDays(3));
+                map.put(shelfDTO.getShelfId(), reorderRequestFormDTO);
+            }
+        }
+        return new ArrayList<>(map.values());
+    }
 }

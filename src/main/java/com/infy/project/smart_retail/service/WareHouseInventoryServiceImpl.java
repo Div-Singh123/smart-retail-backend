@@ -75,8 +75,8 @@ public class WareHouseInventoryServiceImpl implements WareHouseInventoryService 
         return productList;
     }
 
-    public List<WareHouseDTO> getWareHousesForProduct(Product product){
-        List<WareHouseInventory> wareHouseInventoriesList = this.inventoryRepository.findByProduct_ProductId(product.getProductId());
+    public List<WareHouseDTO> getWareHousesForProduct(Integer productId){
+        List<WareHouseInventory> wareHouseInventoriesList = this.inventoryRepository.findByProduct_ProductId(productId);
         return wareHouseInventoriesList.stream().map(w -> this.modelMapper.map(w.getWareHouse(), WareHouseDTO.class)).toList();
     }
 }

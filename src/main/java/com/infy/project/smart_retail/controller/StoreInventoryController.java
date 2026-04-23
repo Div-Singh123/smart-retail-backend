@@ -88,18 +88,18 @@ public class StoreInventoryController {
     @GetMapping("/{storeid}/shelves/low/count")
     public ResponseEntity<APIResponse<Integer>> getLowInventoryCount(
             @PathVariable("storeid") Integer storeId,
-            @RequestParam(name = "minimumThreshold", defaultValue = "") Integer expiryWithinDays
+            @RequestParam(name = "minimumThreshold", defaultValue = "") Integer minimumThreshold
     ){
-        Integer count = this.storeService.getLowInventoryCount(storeId, expiryWithinDays);
+        Integer count = this.storeService.getLowInventoryCount(storeId, minimumThreshold);
         return new ResponseEntity<>(APIResponse.success("STORE_LOW_INVENTORY_COUNT_SUCCESS", count), HttpStatus.OK);
     }
 
     @GetMapping("/{storeid}/shelves/low/list")
     public ResponseEntity<APIResponse<List<ShelfDTO>>> getLowInventoryList(
             @PathVariable("storeid") Integer storeId,
-            @RequestParam(name = "minimumThreshold", defaultValue = "") Integer expiryWithinDays
+            @RequestParam(name = "minimumThreshold", defaultValue = "") Integer minimumThreshold
     ){
-        List<ShelfDTO> shelfDTOList = this.storeService.getLowInventoryList(storeId, expiryWithinDays);
+        List<ShelfDTO> shelfDTOList = this.storeService.getLowInventoryList(storeId, minimumThreshold);
         return new ResponseEntity<>(APIResponse.success("STORE_LOW_INVENTORY_LIST_SUCCESS", shelfDTOList), HttpStatus.OK);
     }
 

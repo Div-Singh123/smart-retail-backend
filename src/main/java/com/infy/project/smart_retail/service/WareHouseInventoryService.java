@@ -19,6 +19,6 @@ public interface WareHouseInventoryService {
             throws WareHouseException, InventoryException;
 
     // Get all warehouses for a given product
-    List<WareHouseDTO> getWareHousesForProduct(Product product);
+    List<WareHouseDTO> getWareHousesForProduct(Integer productId);
 
     }

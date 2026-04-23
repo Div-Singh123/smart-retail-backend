@@ -15,7 +15,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 // For sending for viewing by storemanager
-public class ReorderRequestDTO3 {
+public class ReorderRequestWarehouseViewDTO {
     private Integer reorderRequestId;
 
     private Integer quantity;

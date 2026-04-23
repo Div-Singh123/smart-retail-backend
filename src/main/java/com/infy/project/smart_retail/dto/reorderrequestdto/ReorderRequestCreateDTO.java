@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 // this is the dto u receive for creating a reorderRequest
-public class ReorderRequestDTO {
+public class ReorderRequestCreateDTO {
     private Integer reorderRequestId;
 
     @NotNull(message = "{reorderRequest.quantity.null}")

@@ -2,7 +2,7 @@ package com.infy.project.smart_retail.controller;
 
 import com.infy.project.smart_retail.dto.APIResponse;
 import com.infy.project.smart_retail.dto.IssueDTO;
-import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO3;
+import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestWarehouseViewDTO;
 import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
 import com.infy.project.smart_retail.enums.ReorderRequestStatus;
 import com.infy.project.smart_retail.enums.Roles;
@@ -95,8 +95,8 @@ public class WareHouseOperatorController {
 
     //get reorderrequests as a warehouse operator
     @GetMapping("/reorder")
-    public ResponseEntity<APIResponse<List<ReorderRequestDTO3>>> getReorderRequests(){
-        List<ReorderRequestDTO3> list = this.reorderRequestService.getReorderRequestsForWareHouse();
+    public ResponseEntity<APIResponse<List<ReorderRequestWarehouseViewDTO>>> getReorderRequests(){
+        List<ReorderRequestWarehouseViewDTO> list = this.reorderRequestService.getReorderRequestsForWareHouse();
         return ResponseEntity.status(HttpStatus.OK).body(APIResponse.success("REORDER_REQUESTS_RETRIEVAL_SUCCESS", list));
     }
 

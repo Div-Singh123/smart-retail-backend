@@ -2,8 +2,9 @@
 
     import com.infy.project.smart_retail.dto.APIResponse;
     import com.infy.project.smart_retail.dto.IssueDTO;
-    import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO;
-    import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestDTO2;
+    import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestCreateDTO;
+    import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestFormDTO;
+    import com.infy.project.smart_retail.dto.reorderrequestdto.ReorderRequestStoreViewDTO;
     import com.infy.project.smart_retail.dto.storedto.SaleRequestDTO;
     import com.infy.project.smart_retail.dto.storedto.StoreDTO;
     import com.infy.project.smart_retail.dto.storedto.StoreLogDTO;
@@ -100,14 +101,14 @@
         }
 
         @GetMapping("/reorder")
-        public ResponseEntity<APIResponse<List<ReorderRequestDTO2>>> getReorderRequests(){
-            List<ReorderRequestDTO2> list = this.reorderRequestService.getReorderRequestsForStore();
+        public ResponseEntity<APIResponse<List<ReorderRequestStoreViewDTO>>> getReorderRequests(){
+            List<ReorderRequestStoreViewDTO> list = this.reorderRequestService.getReorderRequestsForStore();
             return ResponseEntity.status(HttpStatus.OK).body(APIResponse.success("REORDER_REQUESTS_RETRIEVAL_SUCCESS", list));
         }
 
         @PostMapping("/reorder")
-        public ResponseEntity<APIResponse> applyReorderRequest(@RequestBody ReorderRequestDTO reorderRequestDTO){
-            this.reorderRequestService.applyReorderRequest(reorderRequestDTO);
+        public ResponseEntity<APIResponse> applyReorderRequest(@RequestBody ReorderRequestCreateDTO reorderRequestCreateDTO){
+            this.reorderRequestService.applyReorderRequest(reorderRequestCreateDTO);
             return ResponseEntity.status(HttpStatus.CREATED).body(APIResponse.successMessage("REORDER_REQUEST_APPLY_SUCCESS", "Reorder Request has been applied"));
         }
 
@@ -124,6 +125,11 @@
         {
             IssueDTO response = issueService.createIssue(issueDTO, Roles.STOREMANAGER);
             return ResponseEntity.status(HttpStatus.CREATED).body(APIResponse.success("201",response,"ISSUE_CREATED_SUCCESSFULLY"));
+        }
+        // return a list of reorder requests, based on low quantity, and near expiry
+        @GetMapping("/autosuggest/reorders")
+        public ResponseEntity<APIResponse<List<ReorderRequestFormDTO>>> getAutoSuggestedReorders(){
+           return new ResponseEntity<>(APIResponse.success("REORDER_AUTO_GEN_SUCCESS",this.reorderRequestService.getAutoSuggestedReorders()), HttpStatus.OK);
         }
 
     }
