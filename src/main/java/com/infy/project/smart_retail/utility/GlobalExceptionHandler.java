@@ -2,11 +2,10 @@ package com.infy.project.smart_retail.utility;
 
 import com.infy.project.smart_retail.dto.APIResponse;
 import com.infy.project.smart_retail.exception.HttpException;
-import com.infy.project.smart_retail.service.StoreServiceImpl;
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.SignatureException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -54,6 +53,9 @@ public class GlobalExceptionHandler {
         if (exception instanceof ExpiredJwtException)
             return new ResponseEntity<>(APIResponse
                     .failure("JWT_TOKEN_EXPIRED", "error.jwt.expired_token"), HttpStatus.FORBIDDEN);
+        if (exception instanceof MalformedJwtException)
+            return new ResponseEntity<>(APIResponse
+                    .failure("JWT_TOKEN_MALFORMED", "error.jwt.malformed"), HttpStatus.FORBIDDEN);
 
         return new ResponseEntity<>(APIResponse
                 .failure("INTERNAL_SERVER_ERROR", exception.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);

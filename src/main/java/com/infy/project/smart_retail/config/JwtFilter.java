@@ -67,7 +67,9 @@ public class JwtFilter extends OncePerRequestFilter {
                     )
             );
         } catch (Exception exception) {
+            logger.info("in jwt filter " + exception.getClass());
             handlerExceptionResolver.resolveException(request, response, null, exception);
+            return;
         }
 
         filterChain.doFilter(request, response);
