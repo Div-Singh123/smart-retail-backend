@@ -5,6 +5,7 @@ package com.infy.project.smart_retail.service;
 import com.infy.project.smart_retail.dto.storedto.SaleRequestDTO;
 import com.infy.project.smart_retail.dto.storedto.ShelfDTO;
 import com.infy.project.smart_retail.dto.storedto.StoreDTO;
+import com.infy.project.smart_retail.dto.storedto.StoreExpiryTrackerViewDTO;
 import com.infy.project.smart_retail.exception.SensorException;
 import com.infy.project.smart_retail.exception.StoreException;
 import com.infy.project.smart_retail.exception.UserException;
@@ -24,7 +25,7 @@ public interface    StoreService {
     List<ShelfDTO> getExpiringInventoryList(Integer storeId, Integer expiryWithinDays);
     Integer getLowInventoryCount(Integer storeId, Integer minimumThreshold);
     List<ShelfDTO> getLowInventoryList(Integer storeId, Integer minimumThreshold);
-    List<ShelfDTO> getShelvesExpiryInfo(Integer storeId);
+    StoreExpiryTrackerViewDTO getShelvesInfo(Integer storeId);
     void logStoreSale(SaleRequestDTO saleRequestDTO, Integer sensorId) throws SensorException;
     Integer logStoreClearExpired(Integer storeId);
 }

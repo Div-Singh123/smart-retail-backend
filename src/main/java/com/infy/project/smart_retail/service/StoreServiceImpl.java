@@ -1,10 +1,7 @@
 package com.infy.project.smart_retail.service;
 
 import com.infy.project.smart_retail.dto.ProductDTO;
-import com.infy.project.smart_retail.dto.storedto.SaleRequestDTO;
-import com.infy.project.smart_retail.dto.storedto.SensorDTO;
-import com.infy.project.smart_retail.dto.storedto.ShelfDTO;
-import com.infy.project.smart_retail.dto.storedto.StoreDTO;
+import com.infy.project.smart_retail.dto.storedto.*;
 import com.infy.project.smart_retail.entity.Product;
 import com.infy.project.smart_retail.entity.Role;
 import com.infy.project.smart_retail.entity.User;
@@ -28,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -238,10 +236,59 @@ public class StoreServiceImpl implements StoreService {
         return shelfDTOList;
     }
 
+    //return the list of shelves along with when they gonna expire
+    // return expired, in next 7 days, in next 14 days, estimated waste value
     @Override
-    public List<ShelfDTO> getShelvesExpiryInfo(Integer storeId) {
+    public StoreExpiryTrackerViewDTO getShelvesInfo(Integer storeId) {
         // get the list of shelves
-        return null;
+        List<Shelf> allShelvesInStore = this.shelfRepository.findByStore_StoreId(storeId);
+        List<ShelfViewDTO> shelfViewDTOList = new ArrayList<>();
+        // create shelfViewDTO
+        Integer expiredIn7Days = 0;
+        Integer expiredIn14Days = 0;
+        Integer expired = 0;
+        Integer expiredValue = 0;
+        Integer expiredIn7DaysValue = 0;
+        Integer expiredIn14DaysValue = 0;
+        for(Shelf shelf : allShelvesInStore){
+            //expired
+            Long daysLeft = ChronoUnit.DAYS.between(LocalDate.now(), shelf.getSensor().getProductExpiryDate());
+            if(shelf.getSensor().getProductExpiryDate().isBefore(LocalDate.now()))
+            {
+                expired++;
+                expiredValue += shelf.getSensor().getProduct().getPrice();
+                daysLeft = 0L;
+            }
+            else if(shelf.getSensor().getProductExpiryDate().isBefore(LocalDate.now().plusDays(7))){
+                expiredIn7Days++;
+                expiredIn7DaysValue += shelf.getSensor().getProduct().getPrice();
+            }
+            else if(shelf.getSensor().getProductExpiryDate().isBefore(LocalDate.now().plusDays(14))){
+                expiredIn14Days++;
+                expiredIn14DaysValue += shelf.getSensor().getProduct().getPrice();
+            }
+            shelfViewDTOList.add(ShelfViewDTO
+                            .builder()
+                            .productName(shelf.getSensor().getProduct().getProductName())
+                            .categoryName(shelf.getSensor().getProduct().getCategoryName())
+                            .aisleNumber(shelf.getAisleNumber())
+                            .shelfSection(shelf.getShelfSection())
+                            .quantity(shelf.getSensor().getQuantity())
+                            .productExpiryDate(shelf.getSensor().getProductExpiryDate())
+                            .daysLeft(daysLeft.intValue())
+                            .build());
+
+        }
+        return StoreExpiryTrackerViewDTO
+                .builder()
+                .shelfViewDTOList(shelfViewDTOList)
+                .expired(expired)
+                .expiredValue(expiredValue)
+                .expiredIn7Days(expiredIn7Days)
+                .expiredIn7DaysValue(expiredIn7DaysValue)
+                .expiredIn14Days(expiredIn14Days)
+                .expiredIn14DaysValue(expiredIn14DaysValue)
+                .build();
     }
 
     @Transactional

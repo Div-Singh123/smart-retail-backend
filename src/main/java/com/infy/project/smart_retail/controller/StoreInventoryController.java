@@ -3,6 +3,7 @@ package com.infy.project.smart_retail.controller;
 import com.infy.project.smart_retail.dto.APIResponse;
 import com.infy.project.smart_retail.dto.storedto.SaleRequestDTO;
 import com.infy.project.smart_retail.dto.storedto.ShelfDTO;
+import com.infy.project.smart_retail.dto.storedto.StoreExpiryTrackerViewDTO;
 import com.infy.project.smart_retail.dto.storedto.StoreLogDTO;
 import com.infy.project.smart_retail.exception.StoreException;
 import com.infy.project.smart_retail.service.StoreService;
@@ -103,12 +104,13 @@ public class StoreInventoryController {
         return new ResponseEntity<>(APIResponse.success("STORE_LOW_INVENTORY_LIST_SUCCESS", shelfDTOList), HttpStatus.OK);
     }
 
-    @GetMapping("/{storeid}/shelves/expiry")
-    public ResponseEntity<APIResponse<List<ShelfDTO>>> getExpiryShelfCount(
+    // for expiry tracker dashboard
+    @GetMapping("/{storeid}/expiry-tracker")
+    public ResponseEntity<APIResponse<StoreExpiryTrackerViewDTO>> getStoreExpiryTracker(
             @PathVariable("storeid") Integer storeId
     ){
-        List<ShelfDTO> shelfDTOList = this.storeService.getShelvesExpiryInfo(storeId);
-        return new ResponseEntity<>(APIResponse.success("STORE_LOW_INVENTORY_LIST_SUCCESS", shelfDTOList), HttpStatus.OK);
+        StoreExpiryTrackerViewDTO viewDTO = this.storeService.getShelvesInfo(storeId);
+        return new ResponseEntity<>(APIResponse.success("STORE_LOW_INVENTORY_LIST_SUCCESS", viewDTO), HttpStatus.OK);
     }
 
     //an endpoint to log a sale
