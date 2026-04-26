@@ -1,10 +1,13 @@
 package com.infy.project.smart_retail.controller;
 
 
+import com.infy.project.smart_retail.dto.dashboarddto.DashboardDTO;
+import com.infy.project.smart_retail.dto.dashboarddto.DashboardResponseDTO;
 import com.infy.project.smart_retail.dto.storedto.StoreDTO;
 import com.infy.project.smart_retail.dto.warehousedto.WareHouseDTO;
 import com.infy.project.smart_retail.entity.Role;
 import com.infy.project.smart_retail.service.AdminServiceImpl;
+import com.infy.project.smart_retail.service.AnalyticsDashboardService;
 import com.infy.project.smart_retail.service.StoreService;
 import com.infy.project.smart_retail.service.WareHouseServiceImpl;
 import org.slf4j.Logger;
@@ -22,7 +25,7 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:4200")
 public class AdminController {
 
-    private static final Logger logger = LoggerFactory.getLogger(StoreManagerController.class);
+    private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
     @Autowired
     private AdminServiceImpl roleRequestServiceImpl;
 
@@ -31,6 +34,9 @@ public class AdminController {
 
     @Autowired
     private WareHouseServiceImpl wareHouseService;
+
+    @Autowired
+    private AnalyticsDashboardService analyticsDashboardService;
 
     // Get all pending role requests
     @GetMapping("/role-requests")                //WORKKING
@@ -68,4 +74,23 @@ public class AdminController {
     public WareHouseDTO getWareHouseDetails(@PathVariable Integer userId) throws Exception {
         return  wareHouseService.getWareHouse(userId);
     }
+
+    //=====================dashboard APIS ===============================
+
+
+
+    @GetMapping("/analytics")
+    public DashboardDTO getDashboardAnalytics(){
+        return analyticsDashboardService.getDashboardData();
+    }
+
+    @GetMapping("/dashboard")
+    public DashboardResponseDTO getDashboard(
+            @RequestParam(required = false) Integer storeId,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String category
+    ) {
+        return analyticsDashboardService.getDashboard(storeId, location, category);
+    }
+
 }

@@ -1,0 +1,19 @@
+[33m825eb01[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m HEAD@{0}: pull origin main: Fast-forward
+[33m48983f7[m HEAD@{1}: commit: fixed and tested issue API
+[33mac4415e[m HEAD@{2}: pull origin main: Fast-forward
+[33m6b50e5e[m HEAD@{3}: pull origin main: Fast-forward
+[33m16f5a89[m HEAD@{4}: commit: added issue service and controller
+[33m8def067[m HEAD@{5}: pull origin main: Fast-forward
+[33m0a67121[m HEAD@{6}: commit: added dto
+[33m8ec211e[m HEAD@{7}: pull origin main: Fast-forward
+[33m7324db4[m HEAD@{8}: commit: added issue entity
+[33m9275744[m HEAD@{9}: pull origin main: Fast-forward
+[33me4ade39[m HEAD@{10}: pull origin main: Fast-forward
+[33m24bbb18[m HEAD@{11}: commit: modified warehouse sql dump
+[33m933965b[m HEAD@{12}: pull origin main: Fast-forward
+[33m82bd535[m HEAD@{13}: reset: moving to HEAD
+[33m82bd535[m HEAD@{14}: Branch: renamed refs/heads/master to refs/heads/main
+[33m82bd535[m HEAD@{16}: commit: added admin controller
+[33m29a9e2f[m HEAD@{17}: pull origin main: Fast-forward
+[33maffa5c7[m HEAD@{18}: pull origin main: Fast-forward
+[33m06a988e[m HEAD@{19}: initial pull
